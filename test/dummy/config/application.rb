@@ -39,5 +39,9 @@ module Dummy
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
     config.eager_load_paths << Platform::Engine.root.join('lib')
+
+    # tr8n's tables (and will_filter's, which tr8n's migrations create) come from the tr8n gem's
+    # own migrations, the way they do in tr8n's dummy app and in geni, so they stay current.
+    config.paths["db/migrate"] << Tr8n::Engine.root.join("db/migrate").to_s
   end
 end

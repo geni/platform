@@ -150,6 +150,7 @@ Tr8n::Config.config[:enable_tr8n] = false
 
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 ActiveRecord::Migrator.migrations_paths << File.expand_path("../db/migrate", __dir__)
+ActiveRecord::Migrator.migrations_paths << Tr8n::Engine.root.join("db/migrate").to_s
 require "rails/test_help"
 
 # Test-only routes.

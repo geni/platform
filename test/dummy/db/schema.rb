@@ -260,6 +260,57 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.index ["keyword"], name: "index_platform_scopes_on_keyword"
   end
 
+  create_table "tr8n_applications", id: :serial, force: :cascade do |t|
+    t.string "key"
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.index ["key"], name: "index_tr8n_applications_on_key"
+  end
+
+  create_table "tr8n_component_languages", id: :serial, force: :cascade do |t|
+    t.integer "component_id"
+    t.integer "language_id"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.string "state"
+    t.index ["component_id"], name: "tr8n_comp_lang_comp_id"
+    t.index ["language_id"], name: "tr8n_comp_lang_lang_id"
+  end
+
+  create_table "tr8n_component_sources", id: :serial, force: :cascade do |t|
+    t.integer "component_id"
+    t.integer "translation_source_id"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.index ["component_id"], name: "tr8n_comp_comp_id"
+    t.index ["translation_source_id"], name: "tr8n_comp_src_id"
+  end
+
+  create_table "tr8n_component_translators", id: :serial, force: :cascade do |t|
+    t.integer "component_id"
+    t.integer "translator_id"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.integer "language_id"
+    t.string "state"
+    t.index ["component_id"], name: "tr8n_comp_trn_comp_id"
+    t.index ["translator_id"], name: "tr8n_comp_trn_trn_id"
+  end
+
+  create_table "tr8n_components", id: :serial, force: :cascade do |t|
+    t.integer "application_id"
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.string "state"
+    t.string "key"
+    t.index ["application_id"], name: "tr8n_comp_app_id"
+    t.index ["key"], name: "tr8n_comp_key"
+  end
+
   create_table "tr8n_glossary", id: :serial, force: :cascade do |t|
     t.string "keyword"
     t.text "description"
@@ -285,11 +336,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
   create_table "tr8n_language_case_rules", id: :serial, force: :cascade do |t|
     t.integer "language_case_id", null: false
     t.integer "language_id"
-    t.integer "translator_id"
+    t.bigint "translator_id"
     t.text "definition", null: false
-    t.integer "position"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.integer "position"
     t.index ["language_case_id"], name: "tr8n_lcr_case_id"
     t.index ["language_id"], name: "tr8n_lcr_lang_id"
     t.index ["translator_id"], name: "tr8n_lcr_translator_id"
@@ -298,25 +349,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
   create_table "tr8n_language_case_value_maps", id: :serial, force: :cascade do |t|
     t.string "keyword", null: false
     t.integer "language_id", null: false
-    t.integer "translator_id"
+    t.bigint "translator_id"
     t.text "map"
-    t.boolean "reported"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.boolean "reported"
     t.index ["keyword", "language_id"], name: "index_tr8n_language_case_value_maps_on_keyword_and_language_id"
     t.index ["translator_id"], name: "index_tr8n_language_case_value_maps_on_translator_id"
   end
 
   create_table "tr8n_language_cases", id: :serial, force: :cascade do |t|
     t.integer "language_id", null: false
-    t.integer "translator_id"
+    t.bigint "translator_id"
     t.string "keyword"
     t.string "latin_name"
     t.string "native_name"
     t.text "description"
-    t.string "application"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.string "application"
     t.index ["language_id", "keyword"], name: "index_tr8n_language_cases_on_language_id_and_keyword"
     t.index ["language_id", "translator_id"], name: "index_tr8n_language_cases_on_language_id_and_translator_id"
     t.index ["language_id"], name: "index_tr8n_language_cases_on_language_id"
@@ -407,11 +458,38 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.integer "fallback_language_id"
     t.text "curse_words"
     t.integer "featured_index", default: 0
-    t.string "google_key"
-    t.string "facebook_key"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.string "google_key"
+    t.string "facebook_key"
+    t.string "myheritage_key"
     t.index ["locale"], name: "index_tr8n_languages_on_locale"
+  end
+
+  create_table "tr8n_notifications", id: :serial, force: :cascade do |t|
+    t.string "type"
+    t.integer "translator_id"
+    t.integer "actor_id"
+    t.integer "target_id"
+    t.string "action"
+    t.string "object_type"
+    t.integer "object_id"
+    t.datetime "viewed_at", precision: nil
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.index ["object_type", "object_id"], name: "index_tr8n_notifications_on_object_type_and_object_id"
+    t.index ["translator_id"], name: "index_tr8n_notifications_on_translator_id"
+  end
+
+  create_table "tr8n_sync_logs", id: :serial, force: :cascade do |t|
+    t.datetime "started_at", precision: nil
+    t.datetime "finished_at", precision: nil
+    t.integer "keys_sent"
+    t.integer "translations_sent"
+    t.integer "keys_received"
+    t.integer "translations_received"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
   end
 
   create_table "tr8n_translation_domains", id: :serial, force: :cascade do |t|
@@ -426,7 +504,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
   create_table "tr8n_translation_key_comments", id: :serial, force: :cascade do |t|
     t.integer "language_id", null: false
     t.integer "translation_key_id", null: false
-    t.integer "translator_id", null: false
+    t.bigint "translator_id", null: false
     t.text "message", null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
@@ -442,6 +520,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.boolean "locked", default: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.boolean "admin"
     t.index ["translation_key_id", "language_id"], name: "tr8n_locks_key_id_lang_id"
   end
 
@@ -456,26 +535,52 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
   end
 
   create_table "tr8n_translation_keys", id: :serial, force: :cascade do |t|
-    t.string "type"
     t.string "key", null: false
     t.text "label", null: false
     t.text "description"
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
     t.datetime "verified_at", precision: nil
     t.integer "translation_count"
     t.boolean "admin"
     t.string "locale"
     t.integer "level", default: 0
+    t.string "type"
+    t.datetime "synced_at", precision: nil
+    t.index ["key"], name: "index_tr8n_translation_keys_on_key", unique: true
+    t.index ["synced_at"], name: "index_tr8n_translation_keys_on_synced_at"
+  end
+
+  create_table "tr8n_translation_source_languages", id: :serial, force: :cascade do |t|
+    t.integer "language_id"
+    t.integer "translation_source_id"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.index ["key"], name: "index_tr8n_translation_keys_on_key", unique: true
+    t.index ["language_id", "translation_source_id"], name: "tsllt"
+  end
+
+  create_table "tr8n_translation_source_metrics", id: :serial, force: :cascade do |t|
+    t.integer "translation_source_id", null: false
+    t.integer "language_id", null: false
+    t.integer "key_count", default: 0
+    t.integer "locked_key_count", default: 0
+    t.integer "translation_count", default: 0
+    t.integer "translated_key_count", default: 0
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.index ["translation_source_id", "language_id"], name: "tr8n_tsm_on_translation_source_id_and_language_id"
   end
 
   create_table "tr8n_translation_sources", id: :serial, force: :cascade do |t|
     t.string "source"
-    t.integer "translation_domain_id"
-    t.integer "key_count", default: 0
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.integer "translation_domain_id"
+    t.integer "completeness", default: 0
+    t.string "name"
+    t.text "description"
+    t.string "url"
+    t.integer "key_count"
     t.index ["source"], name: "tr8n_sources_source"
   end
 
@@ -499,13 +604,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.text "rules"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.datetime "synced_at", precision: nil
     t.index ["created_at"], name: "tr8n_trans_created_at"
+    t.index ["synced_at"], name: "index_tr8n_translations_on_synced_at"
     t.index ["translation_key_id", "translator_id", "language_id"], name: "tr8n_trans_key_id_translator_id_lang_id"
     t.index ["translator_id"], name: "r8n_trans_translator_id"
   end
 
   create_table "tr8n_translator_following", id: :serial, force: :cascade do |t|
-    t.integer "translator_id"
+    t.bigint "translator_id"
     t.integer "object_id"
     t.string "object_type"
     t.datetime "created_at", precision: nil
@@ -529,7 +636,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
 
   create_table "tr8n_translator_metrics", id: :serial, force: :cascade do |t|
     t.integer "translator_id", null: false
-    t.integer "language_id"
+    t.bigint "language_id"
     t.integer "total_translations", default: 0
     t.integer "total_votes", default: 0
     t.integer "positive_votes", default: 0
@@ -538,13 +645,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.integer "rejected_translations", default: 0
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.index "translator_id, COALESCE(language_id, ('-1'::integer)::bigint)", name: "tr8n_translator_metrics_translator_id_and_language_id_uniq", unique: true
     t.index ["created_at"], name: "index_tr8n_translator_metrics_on_created_at"
-    t.index ["translator_id", "language_id"], name: "index_tr8n_translator_metrics_on_translator_id_and_language_id"
     t.index ["translator_id"], name: "index_tr8n_translator_metrics_on_translator_id"
   end
 
   create_table "tr8n_translator_reports", id: :serial, force: :cascade do |t|
-    t.integer "translator_id"
+    t.bigint "translator_id"
     t.string "state"
     t.integer "object_id"
     t.string "object_type"
@@ -562,6 +669,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.boolean "reported", default: false
     t.integer "fallback_language_id"
     t.integer "rank", default: 0
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
     t.string "name"
     t.string "gender"
     t.string "email"
@@ -570,11 +679,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_110000) do
     t.string "link"
     t.string "locale"
     t.integer "level", default: 0
-    t.integer "manager"
+    t.boolean "manager"
     t.string "last_ip"
     t.string "country_code"
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
+    t.integer "remote_id"
+    t.string "access_key"
+    t.index ["access_key"], name: "tr8n_tran_key"
     t.index ["created_at"], name: "index_tr8n_translators_on_created_at"
     t.index ["email", "password"], name: "index_tr8n_translators_on_email_and_password"
     t.index ["email"], name: "index_tr8n_translators_on_email"
