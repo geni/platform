@@ -5,13 +5,17 @@
 
   function assignCategory(app_id, category_id, checked) {
     Platform.Utils.update("app_categories_" + app_id, "/platform/admin/categories/assign_category", {
-        parameters: {app_id:app_id, category_id: category_id, checked: checked}
+        method: 'post',
+        parameters: {app_id:app_id, category_id: category_id, checked: checked},
+        onFailure: function() { alert('<%= j trl("The category couldn't be changed. Please try again.") %>'); }
     });
   }
 
   function makeFeatured(app_id, app_category_id, checked) {
     Platform.Utils.update("app_categories_" + app_id, "/platform/admin/categories/update_featured_flag", {
-        parameters: {app_id:app_id, app_category_id: app_category_id, checked: checked}
+        method: 'post',
+        parameters: {app_id:app_id, app_category_id: app_category_id, checked: checked},
+        onFailure: function() { alert('<%= j trl("The featured setting couldn't be changed. Please try again.") %>'); }
     });
   }
 <% end %>

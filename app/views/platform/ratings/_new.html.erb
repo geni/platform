@@ -28,64 +28,40 @@
    <% end %>
  </div>
 
+<%# The star picker.  It used to throw "missing ) after argument list" -- two of the
+    addEventListener calls, and the DOMContentLoaded wrapper, were never closed -- so the stars did
+    nothing.  Wired up directly rather than on DOMContentLoaded: this script follows the stars'
+    markup, so they exist already, and DOMContentLoaded never fires for a form loaded later. %>
 <%= javascript_tag do %>
-  var selectedRating = 0;
+  (function() {
+    var STAR_ON  = "<%= j image_path("tr8n/rating_star1.png") %>";
+    var STAR_OFF = "<%= j image_path("tr8n/rating_star0.png") %>";
+    var selected = 0;
 
-  function ratingMouseOver(index) {
-    for (i=1; i<=index; i++) {
-      Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
-    }
-  }
-
-  function ratingBlockMouseOut() {
-    for (i=1; i<=5; i++) {
-      Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star0.png") %>";
-    }
-
-    if (selectedRating != 0) {
-      for (i=1; i<=selectedRating; i++) {
-        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
+    function show(count) {
+      for (var i = 1; i <= 5; i++) {
+        var star = Platform.element('rating' + i);
+        if (star) star.src = (i <= count) ? STAR_ON : STAR_OFF;
       }
     }
-  }
 
-  function ratingMouseOut(index) {
-  }
-
-  function ratingSelected(index) {
-    selectedRating = index;
-    Platform.element('rating_value').value = index;
-
-    for (i=1; i<=5; i++) {
-      if (i <= selectedRating)
-        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
-      else
-        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star0.png") %>";
+    var stars = document.getElementsByClassName('rating-img');
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].addEventListener('mouseover', function() {
+        show(parseInt(this.getAttribute('data-rating-idx'), 10));
+      });
+      stars[i].addEventListener('click', function() {
+        selected = parseInt(this.getAttribute('data-rating-idx'), 10);
+        Platform.element('rating_value').value = selected;
+        show(selected);
+      });
     }
-  }
 
-	document.addEventListener("DOMContentLoaded", function() {
-    var rows = document.getElementsByClassName('rating-img');
-    for(i = 0; i < rows.length; i++) {
-			rows[i].addEventListener('mouseover', function() {
-			  var idx = this.getAttribute('data-rating-idx');
-				if (idx) ratingMouseOver(idx);
-			}
-
-			rows[i].addEventListener('mouseout', function() {
-			  var idx = this.getAttribute('data-rating-idx');
-				if (idx) ratingMouseOut(idx);
-			}
-
-      rows[i].addEventListener('click', function() {
-			  var idx = this.getAttribute('data-rating-idx');
-				if (idx) ratingSelected(idx);
-			});
-		}
-
-    var rows = document.getElementsByClassName('rating-block');
-    for(i = 0; i < rows.length; i++) {
-			rows[i].addEventListener('mouseout', ratingBlockMouseOut);
+    // mouseleave, not mouseout: mouseout fires every time the pointer crosses from one star to
+    // the next, which reset them all in between.
+    var blocks = document.getElementsByClassName('rating-block');
+    for (var b = 0; b < blocks.length; b++) {
+      blocks[b].addEventListener('mouseleave', function() { show(selected); });
     }
-  }
+  })();
 <% end %>

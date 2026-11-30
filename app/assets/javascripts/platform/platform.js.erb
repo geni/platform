@@ -261,7 +261,15 @@ Platform.Utils = {
 
     request.open(options.method, url, true);
     request.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+    // Rails refuses a POST without a CSRF token.  Forms carry their own; a plain call like
+    // assign_category doesn't, so send the page's (csrf_meta_tags, in the layout head).
+    if (options.method.toLowerCase() != 'get') {
+      var csrf = document.querySelector('meta[name="csrf-token"]');
+      if (csrf) request.setRequestHeader('X-CSRF-Token', csrf.content);
+    }
     request.setRequestHeader('Accept', 'text/javascript, text/html, application/xml, text/xml, */*');
+    // So Rails can tell these calls from page loads (request.xhr?).
+    request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     request.send(options.parameters);
   },
 

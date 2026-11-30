@@ -1,7 +1,10 @@
 <%= render partial: "/platform/developer/common/header" %>
-<script type="text/javascript" src="https://www.google.com/jsapi"></script>
+<%# Google Charts' current loader.  www.google.com/jsapi and google.load are Google's retired
+    loader, and the charts drew before it had loaded anything: google.visualization was
+    undefined.  Each chart now draws in google.charts.setOnLoadCallback (_statistics). %>
+<%= javascript_include_tag("https://www.gstatic.com/charts/loader.js") %>
 <%= javascript_tag do %>
-    google.load("visualization", "1", {packages:["corechart"]});
+  if (window.google && google.charts) google.charts.load('current', {packages: ['corechart']});
 <% end %>
 
 <div class="section_title">

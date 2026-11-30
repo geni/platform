@@ -42,7 +42,8 @@
 					  </div>
 
             <%= javascript_tag do %>
-					    var data = new google.visualization.DataTable();
+					    if (window.google && google.charts) google.charts.setOnLoadCallback(function() {
+              var data = new google.visualization.DataTable();
 					    data.addColumn('string', 'Date');
 					    data.addColumn('number', 'Active Users');
 					    data.addRows(7);
@@ -50,14 +51,15 @@
 					    <%
 					      active_users_data.each_with_index do |data, index|
 					    %>
-					      data.setValue(<%=index%>, 0, '<%=data.first%>');
-					      data.setValue(<%=index%>, 1, <%=data.last%>);
+					      data.setValue(<%=index%>, 0, '<%= j data.first.to_s %>');
+					      data.setValue(<%=index%>, 1, <%=data.last.to_i%>);
 					    <%
 					      end
 					    %>
 
 					    var chart = new google.visualization.LineChart(document.getElementById("daily_active_users_chart_<%=app.id%>"));
 					    chart.draw(data, {width: 450, height: 200});
+              });
             <% end %>
 
 
@@ -77,13 +79,18 @@
             </div>
 
             <%= javascript_tag do %>
+              if (window.google && google.charts) google.charts.setOnLoadCallback(function() {
               var data = new google.visualization.DataTable();
               data.addColumn('string', 'Date');
               data.addColumn('number', 'New Users');
               data.addRows(7);
-              <%= new_users_data.each_with_index.collect {|data, index | "data.setValue(#{index}, 0, '#{data.first}'); data.setValue(#{index}, 1, #{data.last});"}.join("\n") %>
-              var chart = new google.visualization.LineChart(document.getElementById("daily_new_users_chart_#{app.id}"));
+              <% new_users_data.each_with_index do |data, index| %>
+                data.setValue(<%=index%>, 0, '<%= j data.first.to_s %>');
+                data.setValue(<%=index%>, 1, <%=data.last.to_i%>);
+              <% end %>
+              var chart = new google.visualization.LineChart(document.getElementById("daily_new_users_chart_<%=app.id%>"));
               chart.draw(data, {width: 450, height: 200});
+              });
             <% end %>
 
             <div style="margin:10px; color:#ccc; text-align:center; width:100%;">

@@ -42,7 +42,11 @@
           }
 
           function checkAssignedCategories() {
-            <%= @app.categories.collect {|category| "checkCategory(\"check_#{category.id}\", true);" if category }.compact.join("\n") %>
+            <%# A loop, not a Ruby string: built as a string it came out escaped (checkCategory(&quot;...)
+                and the whole tree's script failed as soon as an app had a category. %>
+            <% @app.categories.compact.each do |category| %>
+            checkCategory('check_<%= category.id.to_i %>', true);
+            <% end %>
           }
 
           USETEXTLINKS = 0
