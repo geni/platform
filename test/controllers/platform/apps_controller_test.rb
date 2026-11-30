@@ -36,7 +36,8 @@ class Platform::AppsControllerTest < Platform::ControllerTestCase
     category
 
     get :index
-    assert_match 'platform/javascripts/platform.js', response.body
+    # From the asset pipeline: /platform/javascripts/platform.js was a public/ path no Rails 8 host has.
+    assert_match %r{src="/assets/platform/platform-\h+\.js"}, response.body
     assert_match 'initializePlatform()', response.body
   end
 

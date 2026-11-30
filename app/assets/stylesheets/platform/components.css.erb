@@ -118,8 +118,8 @@
 
 /* Buttons */
 
-  .btn                                  {position:relative;border:0;padding:0;margin:0 2px 0 -2px;cursor:pointer;overflow:visible;background:transparent url('/images/site_sprite.gif') no-repeat right -100px;font-size:11px;font-weight:bold;text-align:center;font-family:Arial}
-  .btn span                             {position:relative;display:block;white-space:nowrap;background:transparent url('/images/site_sprite.gif') no-repeat left top;}
+  .btn                                  {position:relative;border:0;padding:0;margin:0 2px 0 -2px;cursor:pointer;overflow:visible;background:transparent url('<%= asset_path("platform/images/site_sprite.gif") %>') no-repeat right -100px;font-size:11px;font-weight:bold;text-align:center;font-family:Arial}
+  .btn span                             {position:relative;display:block;white-space:nowrap;background:transparent url('<%= asset_path("platform/images/site_sprite.gif") %>') no-repeat left top;}
   button::-moz-focus-inner              {border:none;}
   @media screen and (-webkit-min-device-pixel-ratio:0) {
     .btn span                           {margin-top:-1px;}

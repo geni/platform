@@ -324,7 +324,7 @@
     </th>
     <td>
       <%=text_field_tag "scopes", @app.scope_keywords.join(", "), class: '', style: 'width:430px;'%>
-			<%=link_to_function(image_tag("/platform/images/arrow_down.gif"), "toggleScopesOptions(this)")%>
+			<%=link_to_function(image_tag("platform/images/arrow_down.gif"), "toggleScopesOptions(this)")%>
     </td>
     <td class="comments">
       <%=tr("Default scopes that will be used unless a scope parameter is passed in the OAuth URL.", 'Client application field comment')%>
@@ -408,7 +408,7 @@
     var options = Platform.element("scopes_dialog");
 
     if (options.style.display == "none") {
-      Platform.element("scopes_dialog_container").innerHTML = "<img src='/platform/images/loading.gif' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
+      Platform.element("scopes_dialog_container").innerHTML = "<img src='<%= image_path("platform/images/loading.gif") %>' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
 
       var trigger_position = Platform.Utils.cumulativeOffset(trigger);
       var container_position = {

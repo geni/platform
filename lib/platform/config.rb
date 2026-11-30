@@ -170,8 +170,8 @@ class Platform::Config
       logo_path = description.delete("logo_path")
 
       app = Platform::Application.create(description.merge(developer: system_developer))
-      app.store_icon(File.new("#{root}/#{icon_path}", "r")) if icon_path
-      app.store_logo(File.new("#{root}/#{logo_path}", "r")) if logo_path
+      app.store_icon(File.new(data_file(icon_path), "r")) if icon_path
+      app.store_logo(File.new(data_file(logo_path), "r")) if logo_path
 
       puts "Initialized #{app.name}."
       app.approve!
@@ -217,6 +217,18 @@ class Platform::Config
     yml = YAML.load_file(file, aliases: true)
     yml = yml[for_env] unless for_env.nil?
     HashWithIndifferentAccess.new(yml)
+  end
+
+  # A file named in the data ymls, looked up the way #load_yml looks up the yml itself: the host
+  # application first, then the gem.
+  #
+  # The paths are relative to the application, even with a leading slash: hosts' ymls from the old
+  # generator have "/public/...", geni's included.  Pathname#join would read that as an absolute
+  # path and drop the root, which is why the slash is stripped.
+  def self.data_file(file_path)
+    relative = file_path.to_s.sub(%r{\A/+}, '')
+    file = Rails.root.join(relative)
+    File.exist?(file) ? file : Platform::Engine.root.join(relative)
   end
 
   def self.config
@@ -270,12 +282,14 @@ class Platform::Config
     config[:enable_scopes]
   end
 
+  # The gem's images are in the asset pipeline, not the host's public/platform, so these are
+  # asset paths: /assets/platform/images/default_app_icon-<digest>.gif.
   def self.default_app_icon
-    "/platform/images/default_app_icon.gif"
+    ActionController::Base.helpers.image_path("platform/images/default_app_icon.gif")
   end
 
   def self.default_app_logo
-    "/platform/images/default_app_logo.gif"
+    ActionController::Base.helpers.image_path("platform/images/default_app_logo.gif")
   end
 
   #########################################################
@@ -905,7 +919,7 @@ class Platform::Config
   #########################################################
 
   def self.silhouette_image(user = current_user)
-    "/platform/images/photo_silhouette.gif"
+    ActionController::Base.helpers.image_path("platform/images/photo_silhouette.gif")
   end
 
   def self.features

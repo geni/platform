@@ -5,12 +5,12 @@
   <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
   <meta content="width=device-width; initial-scale=1.0; maximum-scale=1.0; minimum-scale=1.0; user-scalable=0;" name="viewport">
 
-  <%= stylesheet_link_tag '/tr8n/stylesheets/tr8n.css' %>
+  <%= stylesheet_link_tag 'tr8n/tr8n.css' %>
 </head>
 <body style="margin:0px;">
   <center>
     <div style="width:700px; border:1px dotted #ccc; margin-bottom:30px;">
-      <div style="background:url('/platform/images/oauth/perm_tile.gif'); height:15px;">&nbsp;</div>
+      <div style="background:url('<%= image_path("platform/images/oauth/perm_tile.gif") %>'); height:15px;">&nbsp;</div>
 
       <div style="margin:20px; text-align:left;">
         <div style="border-bottom:1px solid #ccc; font-size:20px; font-weight:bold;">
@@ -40,7 +40,7 @@
                 </table>
               </td>
               <td style="vertical-align:middle">
-                <%=image_tag("/platform/images/oauth/right_grey.png")%>
+                <%=image_tag("platform/images/oauth/right_grey.png")%>
               </td>
               <td style="width:30%">
                  <div style="height:130px; padding:5px; margin:3px; text-align:center;">

@@ -10,7 +10,7 @@ function openSubCategory(id, name) {
   selectedCategoryId = id;
   selectedCategoryName = name;
 
-  document.getElementById("subCategories").innerHTML = "<div style='padding:10px;text-align:center;'><img alt='Spinner' src='/platform/images/spinner.gif?1215809373'></div>";
+  document.getElementById("subCategories").innerHTML = "<div style='padding:10px;text-align:center;'><img alt='Spinner' src='<%= image_path("platform/images/spinner.gif") %>'></div>";
   document.getElementById("subTabTitle").innerHTML = name;
 
   Platform.Utils.ajax('subCategories', '/platform/admin/categories/items',  {
@@ -27,7 +27,7 @@ function showEditControl(width, height) {
   screenW = screen.width;
   screenH = screen.height;
 
-  document.getElementById("editControl").innerHTML = "<div style='padding:10px;text-align:center;'><img alt='Spinner' src='/platform/images/spinner.gif?1215809373'></div>";
+  document.getElementById("editControl").innerHTML = "<div style='padding:10px;text-align:center;'><img alt='Spinner' src='<%= image_path("platform/images/spinner.gif") %>'></div>";
   document.getElementById("editControl").style.left = ((screenW - width)/2) + "px";
   document.getElementById("editControl").style.top = ((screenH - height -200)/2) + "px";
   document.getElementById("editControl").style.width = width + "px";

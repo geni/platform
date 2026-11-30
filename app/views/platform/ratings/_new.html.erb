@@ -8,7 +8,7 @@
            <div class='rating-block'>
              <% html = []
                 1.upto(5) do |index|
-                  html << image_tag("/tr8n/images/rating_star0.png", id: "rating#{index}", class: 'rating-img', 'data-rating-idx': index, style: "cursor:pointer")
+                  html << image_tag("tr8n/rating_star0.png", id: "rating#{index}", class: 'rating-img', 'data-rating-idx': index, style: "cursor:pointer")
                 end
              %>
              <%=html.join("").html_safe%>
@@ -33,18 +33,18 @@
 
   function ratingMouseOver(index) {
     for (i=1; i<=index; i++) {
-      Platform.element('rating' + i).src = "/tr8n/images/rating_star1.png";
+      Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
     }
   }
 
   function ratingBlockMouseOut() {
     for (i=1; i<=5; i++) {
-      Platform.element('rating' + i).src = "/tr8n/images/rating_star0.png";
+      Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star0.png") %>";
     }
 
     if (selectedRating != 0) {
       for (i=1; i<=selectedRating; i++) {
-        Platform.element('rating' + i).src = "/tr8n/images/rating_star1.png";
+        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
       }
     }
   }
@@ -58,9 +58,9 @@
 
     for (i=1; i<=5; i++) {
       if (i <= selectedRating)
-        Platform.element('rating' + i).src = "/tr8n/images/rating_star1.png";
+        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star1.png") %>";
       else
-        Platform.element('rating' + i).src = "/tr8n/images/rating_star0.png";
+        Platform.element('rating' + i).src = "<%= image_path("tr8n/rating_star0.png") %>";
     }
   }
 

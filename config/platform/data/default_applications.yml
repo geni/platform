@@ -5,8 +5,8 @@ defaults: &defaults
     url: "http://www.google.com"
     contact_email: "apps@railsplatform.org"
     category_keywords: ["all"]
-    icon_path: "/public/platform/images/apps/app_icon.gif"  
-    logo_path: "/public/platform/images/apps/app_logo.gif"  
+    icon_path: "app/assets/images/platform/images/apps/app_icon.gif"  
+    logo_path: "app/assets/images/platform/images/apps/app_logo.gif"  
   
   yahoo:
     name: "Yahoo"
@@ -14,8 +14,8 @@ defaults: &defaults
     url: "http://www.yahoo.com"
     contact_email: "apps@railsplatform.org"
     category_keywords: ["all"]
-    icon_path: "/public/platform/images/apps/app_icon.gif"  
-    logo_path: "/public/platform/images/apps/app_logo.gif"  
+    icon_path: "app/assets/images/platform/images/apps/app_icon.gif"  
+    logo_path: "app/assets/images/platform/images/apps/app_logo.gif"  
 
 #############################################################################
 # Environment Settings

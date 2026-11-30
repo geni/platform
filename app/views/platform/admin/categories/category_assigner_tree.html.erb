@@ -1,7 +1,7 @@
 <html>
     <head>
-        <%=javascript_include_tag("/platform/javascripts/ua.js")%>
-        <%=javascript_include_tag("/platform/javascripts/ftiens4.js")%>
+        <%=javascript_include_tag("platform/ua.js")%>
+        <%=javascript_include_tag("platform/ftiens4.js")%>
         <style>
             .tree_root {
                 font-size: 12pt;
@@ -58,7 +58,7 @@
     <body topmargin=0>
       <A style="font-size:7pt;text-decoration:none;color:silver;visibility:hidden;" href="http://www.treemenu.net/" target=_blank>Javascript Tree Menu</A>
       <div id="loadingTree" style="display:none">
-        <center><br><br><br><img alt="Spinner" src="/images/spinner.gif" /></center>
+        <center><br><br><br><img alt="Spinner" src="<%= image_path("platform/images/spinner.gif") %>" /></center>
       </div>
       <div id="assignerTree" style="">
             <FORM name="ft" method="">

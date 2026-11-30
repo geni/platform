@@ -123,7 +123,7 @@ function toggleApiOptions(trigger) {
   var options = Platform.element("api_options");
 
   if (options.style.display == "none") {
-    Platform.element("api_options_container").innerHTML = "<img src='/platform/images/loading.gif' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
+    Platform.element("api_options_container").innerHTML = "<img src='<%= asset_path("platform/images/loading.gif") %>' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
 
     var trigger_position = Platform.Utils.cumulativeOffset(trigger);
     var container_position = {
@@ -147,7 +147,7 @@ function switchApiVersion() {
   var options = Platform.element("api_options");
 
   if (options.style.display != "none") {
-    Platform.element("api_options_container").innerHTML = "<img src='/platform/images/loading.gif' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
+    Platform.element("api_options_container").innerHTML = "<img src='<%= asset_path("platform/images/loading.gif") %>' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
 
     Platform.Utils.update("api_options_container", "/platform/developer/api_explorer/options", {
       parameters: {
@@ -213,7 +213,7 @@ function toggleApiHistory(trigger) {
   Platform.Effects.hide("api_options");
 
   var options = Platform.element("api_history");
-  Platform.element("api_history_container").innerHTML = "<img src='/platform/images/loading.gif' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
+  Platform.element("api_history_container").innerHTML = "<img src='<%= asset_path("platform/images/loading.gif") %>' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
 
   if (options.style.display == "none") {
     var trigger_position = Platform.Utils.cumulativeOffset(trigger);
@@ -426,7 +426,7 @@ function submitRequest() {
   hidePopups();
 
   logInfo("Executing request...");
-  Platform.element("response_data").innerHTML = "<img src='/platform/images/loading.gif' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
+  Platform.element("response_data").innerHTML = "<img src='<%= asset_path("platform/images/loading.gif") %>' style='width:16px;vertical-align:middle;'>&nbsp;  Loading...";
 
   var params = generateRequestParams();
   // add access token

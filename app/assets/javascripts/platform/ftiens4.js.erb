@@ -50,8 +50,8 @@ function Folder(folderDescription, hreference) //constructor
   this.navObj = 0;
   this.iconImg = 0; 
   this.nodeImg = 0;
-  this.iconSrc = ICONPATH + "ftv2folderopen.gif";
-  this.iconSrcClosed = ICONPATH + "ftv2folderclosed.gif";
+  this.iconSrc = treeviewIcon("ftv2folderopen.gif");
+  this.iconSrcClosed = treeviewIcon("ftv2folderclosed.gif");
   this.children = new Array;
   this.nChildren = 0;
   this.level = 0;
@@ -157,7 +157,7 @@ function drawFolder(insertAtObj)
     if (this.isLastNode) //the last child in the children array 
 	    leftSide = leftSide + "<td valign=top>" + auxEv + "<img name='nodeIcon" + this.id + "' id='nodeIcon" + this.id + "' src='" + nodeName + "' width=16 height=22 border=0></a></td>"
     else 
-      	leftSide = leftSide + "<td valign=top background=" + ICONPATH + "ftv2vertline.gif>" + auxEv + "<img name='nodeIcon" + this.id + "' id='nodeIcon" + this.id + "' src='" + nodeName + "' width=16 height=22 border=0></a></td>"
+      	leftSide = leftSide + "<td valign=top background=" + treeviewIcon("ftv2vertline.gif") + ">" + auxEv + "<img name='nodeIcon" + this.id + "' id='nodeIcon" + this.id + "' src='" + nodeName + "' width=16 height=22 border=0></a></td>"
   }
   
   this.isRendered = 1
@@ -185,7 +185,7 @@ function drawFolder(insertAtObj)
   else
   {
 	  if (this.prependHTML == "")
-        docW = docW + "<img src=" + ICONPATH + "ftv2blank.gif height=2 width=2>"
+        docW = docW + "<img src=" + treeviewIcon("ftv2blank.gif") + " height=2 width=2>"
   }
   if (WRAPTEXT)
 	  docW = docW + "</td>"+this.prependHTML+"<td valign=middle width=100%>"
@@ -365,22 +365,22 @@ function nodeImageSrc() {
   if (this.isLastNode) //the last child in the children array 
   { 
     if (this.nChildren == 0)
-      srcStr = ICONPATH + "ftv2lastnode.gif"
+      srcStr = treeviewIcon("ftv2lastnode.gif")
     else
       if (this.isOpen)
-        srcStr = ICONPATH + "ftv2mlastnode.gif"  
+        srcStr = treeviewIcon("ftv2mlastnode.gif")  
       else
-        srcStr = ICONPATH + "ftv2plastnode.gif"  
+        srcStr = treeviewIcon("ftv2plastnode.gif")  
   } 
   else 
   { 
     if (this.nChildren == 0)
-      srcStr = ICONPATH + "ftv2node.gif"
+      srcStr = treeviewIcon("ftv2node.gif")
     else
       if (this.isOpen)
-        srcStr = ICONPATH + "ftv2mnode.gif"
+        srcStr = treeviewIcon("ftv2mnode.gif")
       else
-        srcStr = ICONPATH + "ftv2pnode.gif"
+        srcStr = treeviewIcon("ftv2pnode.gif")
   }   
   return srcStr;
 }
@@ -421,7 +421,7 @@ function finalizeCreationOfItem(itemArray)
 {
   itemArray.navObj = 0 //initialized in render() 
   itemArray.iconImg = 0 //initialized in render() 
-  itemArray.iconSrc = ICONPATH + "ftv2doc.gif" 
+  itemArray.iconSrc = treeviewIcon("ftv2doc.gif") 
   itemArray.isRendered = 0
   itemArray.nChildren = 0
   itemArray.prependHTML = ""
@@ -456,11 +456,11 @@ function drawItem(insertAtObj)
   if (this.level>0) 
     if (this.isLastNode) //the last 'brother' in the children array 
     { 
-      leftSide = leftSide + "<td valign=top><img src='" + ICONPATH + "ftv2lastnode.gif' width=16 height=22></td>"
+      leftSide = leftSide + "<td valign=top><img src='" + treeviewIcon("ftv2lastnode.gif") + "' width=16 height=22></td>"
     } 
     else 
     { 
-      leftSide = leftSide + "<td valign=top background=" + ICONPATH + "ftv2vertline.gif><img src='" + ICONPATH + "ftv2node.gif' width=16 height=22></td>"
+      leftSide = leftSide + "<td valign=top background=" + treeviewIcon("ftv2vertline.gif") + "><img src='" + treeviewIcon("ftv2node.gif") + "' width=16 height=22></td>"
     } 
 
   docW = docW + this.blockStartHTML("item")
@@ -470,7 +470,7 @@ function drawItem(insertAtObj)
       docW = docW + "<a " + fullLink  + " id=\"itemIconLink"+this.id+"\">" + "<img id='itemIcon"+this.id+"' " + "src='"+this.iconSrc+"' border=0>" + "</a>"
   else
 	  if (this.prependHTML == "")
-        docW = docW + "<img src=" + ICONPATH + "ftv2blank.gif height=2 width=3>"
+        docW = docW + "<img src=" + treeviewIcon("ftv2blank.gif") + " height=2 width=3>"
 
   if (WRAPTEXT)
     docW = docW + "</td>"+this.prependHTML+"<td valign=middle width=100%>"
@@ -608,11 +608,11 @@ function leftSideHTML(leftSideCoded) {
 	{
 		if (leftSideCoded.charAt(i) == "1")
 		{
-			retStr = retStr + "<td valign=top background=" + ICONPATH + "ftv2vertline.gif><img src='" + ICONPATH + "ftv2vertline.gif' width=16 height=22></td>"
+			retStr = retStr + "<td valign=top background=" + treeviewIcon("ftv2vertline.gif") + "><img src='" + treeviewIcon("ftv2vertline.gif") + "' width=16 height=22></td>"
 		}
 		if (leftSideCoded.charAt(i) == "0")
 		{
-			retStr = retStr + "<td valign=top><img src='" + ICONPATH + "ftv2blank.gif' width=16 height=22></td>"
+			retStr = retStr + "<td valign=top><img src='" + treeviewIcon("ftv2blank.gif") + "' width=16 height=22></td>"
 		}
 	}
 	return retStr
@@ -866,7 +866,7 @@ function preLoadIcons() {
        arImageList = new Array ();
        for (counter in arImageSrc) {
            arImageList[counter] = new Image();
-           arImageList[counter].src = ICONPATH + arImageSrc[counter];
+           arImageList[counter].src = treeviewIcon(arImageSrc[counter]);
        }
    }
 
@@ -1085,7 +1085,15 @@ var USEICONS = 1;
 var WRAPTEXT = 0;
 var PERSERVESTATE = 0; //backward compatibility
 var PRESERVESTATE = 0;
-var ICONPATH = '/platform/images/treeview/';
+// The tree's icons, by file name.  They used to be ICONPATH + name, which a fingerprinted asset
+// path can't be built from, so each one is looked up here instead.
+var TREEVIEW_ICONS = {
+<% %w[diffDoc diffFolder ftv2blank ftv2doc ftv2folderclosed ftv2folderopen ftv2lastnode ftv2link
+      ftv2mlastnode ftv2mnode ftv2node ftv2plastnode ftv2pnode ftv2vertline].each do |name| %>
+  "<%= name %>.gif": "<%= asset_path("platform/images/treeview/#{name}.gif") %>",
+<% end %>
+};
+function treeviewIcon(name) { return TREEVIEW_ICONS[name]; }
 var HIGHLIGHT = 0;
 var HIGHLIGHT_COLOR = 'white';
 var HIGHLIGHT_BG    = 'blue';
