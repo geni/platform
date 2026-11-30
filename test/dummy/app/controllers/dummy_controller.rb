@@ -15,4 +15,10 @@ class DummyController < ApplicationController
     end
   end
 
+  # Platform::Config.logout_url, which is /logout in geni too.
+  def logout
+    logout!
+    redirect_to root_path, notice: "Logged out"
+  end
+
 end # class DummyController
