@@ -35,6 +35,11 @@ module Platform
 
     private
 
+      # Where a missing record sends a page (Platform::BaseController#record_not_found).
+      def not_found_url
+        '/platform/admin'
+      end
+
       def validate_platform_enabled
         # don't do anything for admin pages
       end

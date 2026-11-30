@@ -61,9 +61,11 @@ class Platform::ForumControllerTest < Platform::ControllerTestCase
   test 'new_message on an application that does not exist' do
     login_as user
 
-    assert_raises ActiveRecord::RecordNotFound do
-      post :new_message, params: {app_id: 0, message: 'Hello', authenticity_token: form_authenticity_token}
-    end
+    # A missing record sends a page to its section's start page with a message
+    # (Platform::BaseController#record_not_found); it used to raise RecordNotFound.
+    post :new_message, params: {app_id: 0, message: 'Hello', authenticity_token: form_authenticity_token}
+    assert_redirected_to '/platform/apps'
+    assert_match "couldn't be found", flash[:trfe]
   end
 
   ##########################################################################

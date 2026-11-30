@@ -84,9 +84,11 @@ class Platform::Admin::AppsControllerTest < Platform::ControllerTestCase
   test 'view on an application that does not exist' do
     login_as admin_user
 
-    assert_raises ActiveRecord::RecordNotFound do
-      get :view, params: {app_id: 0}
-    end
+    # A missing record sends a page to its section's start page with a message
+    # (Platform::BaseController#record_not_found); it used to raise RecordNotFound.
+    get :view, params: {app_id: 0}
+    assert_redirected_to '/platform/admin'
+    assert_match "couldn't be found", flash[:trfe]
   end
 
   ##########################################################################

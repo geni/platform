@@ -155,5 +155,24 @@ module Platform
       end
     end
 
+    # A link to an application, category, rating or topic that doesn't exist -- removed, or a
+    # mistyped id.  Every .find(params[...]) in these controllers used to answer with
+    # ActiveRecord::RecordNotFound: a 404 page in production, an exception page in development.
+    # A page gets the section's start page with a message; a javascript call or a lightbox gets a
+    # plain 404, which is what it can do something with.
+    rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+
+    def record_not_found
+      return head(:not_found) if request.xhr? or !request.format.html?
+
+      trfe("That item couldn't be found. It may have been removed.")
+      redirect_to(not_found_url)
+    end
+
+    # Where a missing record sends a page.  Overridden by the admin and developer sections.
+    def not_found_url
+      Platform::Config.enable_app_directory? ? '/platform/apps' : Platform::Config.default_url
+    end
+
   end # class BaseController
 end # module Platform

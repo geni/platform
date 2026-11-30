@@ -139,6 +139,14 @@ module Platform
         assert_response :success
       end
 
+      # Platform::BaseController#record_not_found: the developer section's start page.
+      test 'edit on an application that does not exist' do
+        login_as developer
+        get :edit, params: {id: 0}
+        assert_redirected_to '/platform/developer'
+        assert_match "couldn't be found", flash[:trfe]
+      end
+
       test 'update requires login' do
         put :update
         assert_redirected_to Platform::Config.default_url

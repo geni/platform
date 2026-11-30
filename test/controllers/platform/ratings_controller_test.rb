@@ -118,10 +118,12 @@ class Platform::RatingsControllerTest < Platform::ControllerTestCase
   test 'submit_app_rating on an application that does not exist' do
     login_as user
 
-    assert_raises ActiveRecord::RecordNotFound do
-      post :submit_app_rating, params: {app_id: 0, rating_value: 4,
-                                        authenticity_token: form_authenticity_token}
-    end
+    # A missing record sends a page to its section's start page with a message
+    # (Platform::BaseController#record_not_found); it used to raise RecordNotFound.
+    post :submit_app_rating, params: {app_id: 0, rating_value: 4,
+                                      authenticity_token: form_authenticity_token}
+    assert_redirected_to '/platform/apps'
+    assert_match "couldn't be found", flash[:trfe]
   end
 
   ##########################################################################
@@ -178,9 +180,11 @@ class Platform::RatingsControllerTest < Platform::ControllerTestCase
   test 'delete_app_rating on a rating that does not exist' do
     login_as user
 
-    assert_raises ActiveRecord::RecordNotFound do
-      post :delete_app_rating, params: {rating_id: 0, authenticity_token: form_authenticity_token}
-    end
+    # A missing record sends a page to its section's start page with a message
+    # (Platform::BaseController#record_not_found); it used to raise RecordNotFound.
+    post :delete_app_rating, params: {rating_id: 0, authenticity_token: form_authenticity_token}
+    assert_redirected_to '/platform/apps'
+    assert_match "couldn't be found", flash[:trfe]
   end
 
 private

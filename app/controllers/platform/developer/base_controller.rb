@@ -29,6 +29,11 @@ module Platform
 
     private
 
+      # Where a missing record sends a page (Platform::BaseController#record_not_found).
+      def not_found_url
+        '/platform/developer'
+      end
+
       def platform_developer_tabs
         @tabs ||= begin
           tabs = Platform::Config.features.clone

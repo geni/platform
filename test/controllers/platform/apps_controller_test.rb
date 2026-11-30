@@ -159,9 +159,11 @@ class Platform::AppsControllerTest < Platform::ControllerTestCase
   test 'view on an application that does not exist' do
     login_as user
 
-    assert_raises ActiveRecord::RecordNotFound do
-      get :view, params: {id: 0}
-    end
+    # Its own page, at the address asked for, as on geni.com.  It used to raise RecordNotFound.
+    get :view, params: {id: 0}
+    assert_response :not_found
+    assert_match 'Invalid application name. This application does not exist.', response.body
+    assert_nil flash[:trfe]
   end
 
   test 'view lists the application\'s reviews' do

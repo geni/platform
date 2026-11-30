@@ -47,7 +47,11 @@ module Platform
     end
 
     def view
-      @app = Platform::Application.find(params[:id])
+      # An application that doesn't exist gets its own page, as it does on geni.com, rather than
+      # Platform::BaseController#record_not_found's redirect to the directory.
+      @app = Platform::Application.find_by(id: params[:id])
+      return render(:not_found, status: :not_found) unless @app
+
       @sections = ["Info", "Reviews", "Discussions"]
       @section = params[:sec] || "Info"
       # Every paginate call in this controller was will_paginate's Rails 2 signature -- :all plus
