@@ -18,7 +18,7 @@
     views for it but no controller -- and Platform::Engine is namespace-isolated, so
     url_for(:controller => "/login") resolves against the engine's own routes and never finds it:
     rendering this consent form was UrlGenerationError. %>
-		  <%=link_to(tr("Not {user}?", "", user: [Platform::Config.current_user, :name]), "/platform/login/out?#{{display: params[:display], client_id: @client_application.id}.to_query}")%>
+		  <%=link_to(tr("Not {user}?", "", user: [Platform::Config.current_user, :name]), Platform::Config.logout_url(display: params[:display], client_id: @client_application.id))%>
 		</div>
     <div href="/" class="i logo module"></div>
   </div>

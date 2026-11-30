@@ -52,9 +52,8 @@
                             <table style="width:100%" cellpadding="0px" cellspacing="1px">
                                 <tr>
                                     <%
-		                                    admin_links = [
-			                                    ["Users", "/platform/admin/users", ["users"]],
-			                                    ["Admins", "/platform/admin/admins", ["admins"]],
+		                                    # The host's own admin pages come from site_info.admin_links.
+		                                    admin_links = Platform::Config.admin_links.map { |label, url| [label, url, []] } + [
 			                                    ["Platform", "/platform/admin/apps", ["apps", "developers", "categories"]],
 			                                    ["Tr8n Administration", "/tr8n/admin/language", ["language"]],
 		                                    ] 

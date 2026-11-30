@@ -1,7 +1,7 @@
 <%= render partial: "layouts/html_head", locals: {new_styles: true} %>
 <body>
   <div class="page_hd hd pvm phl">
-  <%= link_to(tr('Not {user}?', 'Client application action label', user: [own_profile, :name]), '/logout?display=popup', class: "flt_r small mvs") %>
+  <%= link_to(tr('Not {user}?', 'Client application action label', user: [own_profile, :name]), Platform::Config.logout_url(display: 'popup'), class: "flt_r small mvs") %>
     <div href="/" class="i logo"></div>
   </div>
   <div class="page_bd bd">

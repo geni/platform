@@ -116,6 +116,10 @@ defaults: &defaults
     contact_email:            "platform@example.com"
     default_url:              "/platform/home"
     login_url:                "/login"
+    logout_url:               "/logout"
+    # The host's own admin pages, listed above Platform and Tr8n in the admin menu.  geni's are
+    # [{label: "Users", url: "/admin/users"}, {label: "Admins", url: "/admin/admins"}].
+    admin_links:              []
     platform_layout:          "platform/platform"
     admin_layout:             "platform/platform_admin"
     oauth_layout:             "application"

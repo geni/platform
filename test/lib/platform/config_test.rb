@@ -95,6 +95,72 @@ class Platform::ConfigTest < Platform::TestCase
     assert_nil Platform::Config.site_info[:base_url]
   end
 
+  ##########################################################################
+  #### user_link
+  ####
+  #### The host names the method (user_info.methods.link -- geni's is platform_path).  When the
+  #### user has no such method this used to answer "/tr8n", so every user name on the forum
+  #### and ratings linked to tr8n's home page.
+  ##########################################################################
+
+  test 'user_link calls the configured method' do
+    linked_user = ::User.new(name: 'Linked')
+    linked_user.define_singleton_method(:path) { '/people/linked' }
+
+    assert_equal '/people/linked', Platform::Config.user_link(linked_user)
+  end
+
+  test 'user_link is nil when the user has no such method' do
+    assert_nil Platform::Config.user_link(::User.new(name: 'No Path'))
+  end
+
+  ##########################################################################
+  #### logout_url and admin_links
+  ####
+  #### The host's pages.  The gem used to hard-code /platform/login/out, /platform/admin/users
+  #### and /platform/admin/admins, none of which ever existed.
+  ##########################################################################
+
+  test 'logout_url defaults to /logout and carries params' do
+    assert_equal '/logout', Platform::Config.logout_url
+    assert_equal '/logout?client_id=7&display=popup', Platform::Config.logout_url(display: 'popup', client_id: 7)
+  end
+
+  test 'logout_url comes from site_info' do
+    with_site_info(logout_url: '/sign_out') do
+      assert_equal '/sign_out', Platform::Config.logout_url
+    end
+  end
+
+  test 'admin_links is empty unless the host lists its admin pages' do
+    assert_equal [], Platform::Config.admin_links
+
+    with_site_info(admin_links: [{label: 'Users', url: '/admin/users'}, {label: 'Admins', url: '/admin/admins'}]) do
+      assert_equal [['Users', '/admin/users'], ['Admins', '/admin/admins']], Platform::Config.admin_links
+    end
+  end
+
+  ##########################################################################
+  #### data_file
+  ####
+  #### The icon_path / logo_path in the default_applications yml: the host's first, then the
+  #### gem's.  Hosts' ymls from the old generator -- geni's among them -- write them with a
+  #### leading slash, which Pathname#join took as an absolute path, so seeding raised ENOENT.
+  ##########################################################################
+
+  test 'data_file finds a host file named with a leading slash' do
+    assert_equal Rails.root.join('public/icon.png'), Platform::Config.data_file('/public/icon.png')
+    assert File.exist?(Platform::Config.data_file('/public/icon.png'))
+  end
+
+  test 'data_file falls back to the gem, with or without a leading slash' do
+    gem_icon = Platform::Engine.root.join('app/assets/images/platform/images/apps/app_icon.gif')
+
+    assert_equal gem_icon, Platform::Config.data_file('app/assets/images/platform/images/apps/app_icon.gif')
+    assert_equal gem_icon, Platform::Config.data_file('/app/assets/images/platform/images/apps/app_icon.gif')
+    assert File.exist?(gem_icon)
+  end
+
 private
 
   # Platform::Config.config is memoized on the class, so a test that needs different site_info

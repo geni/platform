@@ -18,16 +18,6 @@ class Platform::HomeControllerTest < Platform::ControllerTestCase
     assert_response :success
   end
 
-  test 'credits' do
-    get :credits
-    assert_response :success
-  end
-
-  test 'license' do
-    get :license
-    assert_response :success
-  end
-
   # Platform::BaseController#validate_platform_enabled.  Platform::Admin::BaseController overrides
   # it to a no-op, so this is the only place it does anything.
   test 'a disabled platform redirects to the site default url' do

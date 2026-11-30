@@ -48,15 +48,7 @@ module Platform
 
     end
 
-    def license
-
-    end
-
     def docs
-
-    end
-
-    def credits
 
     end
 

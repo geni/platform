@@ -163,7 +163,7 @@
 
               html << link_to_function("Manage Categories", "assignCategories(#{@app.id})")
 
-              html << link_to("View Access Tokens", {action: :tokens, wf_model: "Oauth2Token",wf_c0: :client_application_id, wf_o0: :is, wf_v0_0: @app.id})
+              html << link_to("View Access Tokens", {action: :tokens, wf_model: "Platform::Oauth::OauthToken", wf_c0: :application_id, wf_o0: :is, wf_v0_0: @app.id})
 
               Platform::Application.permissions.each do |perm|
 	              if @app.has_permission?(perm)

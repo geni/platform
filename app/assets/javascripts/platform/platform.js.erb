@@ -393,16 +393,6 @@ Platform.Utils = {
     }
   },
 
-  displayShortcuts: function() {
-    if (platformLightbox)
-      platformLightbox.show('/platform/help/lb_shortcuts', {width:400, height:480});
-  },
-
-  displayCredits: function() {
-    if (platformLightbox)
-      platformLightbox.show('/platform/help/lb_credits', {width:420, height:250});
-  },
-
   equal: function (obj1, obj2) {
     for(p in obj1) {
       if(typeof(obj2[p])=='undefined') {return false;}

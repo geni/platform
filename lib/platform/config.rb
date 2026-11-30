@@ -610,6 +610,19 @@ class Platform::Config
     "#{site_info[:login_url]}#{params ? "?#{params.to_query}" : ''}"
   end
 
+  # The host's logout page.  The gem's own logout links used to point at /platform/login/out,
+  # which no controller has ever answered.
+  def self.logout_url(params=nil)
+    "#{site_info[:logout_url] || '/logout'}#{params ? "?#{params.to_query}" : ''}"
+  end
+
+  # The host's own admin pages, as [label, url] pairs, for the admin menu.  The layout used to
+  # hard-code /platform/admin/users and /platform/admin/admins, which never existed: they are
+  # geni's pages, at /admin/users and /admin/admins.
+  def self.admin_links
+    (site_info[:admin_links] || []).map { |link| [link[:label], link[:url]] }
+  end
+
   def self.site_user_info_enabled?
     site_user_info[:enabled].nil? ? true : site_user_info[:enabled]
   end
@@ -673,12 +686,15 @@ class Platform::Config
     mugshot_image || silhouette_image(user)
   end
 
+  # nil when the host's user has no such method (the dummy app's ::User has no #path), so the
+  # name is shown unlinked -- the same as when geni's #platform_path declines to link a private
+  # profile.  This used to fall back to "/tr8n", which sent every user name to tr8n's home page.
   def self.user_link(user = current_user)
     begin
       user.send(site_user_info[:methods][:link])
     rescue Exception => ex
       Platform::Logger.error("Failed to fetch #{user_class_name} link: #{ex.to_s}")
-      return "/tr8n"
+      nil
     end
   end
 

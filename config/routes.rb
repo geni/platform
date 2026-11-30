@@ -185,10 +185,9 @@ Platform::Engine.routes.draw do
   get     '/home' => 'home#index'
   # HomeController's branding, rate_limits, tokens, rules and docs are empty
   # stubs with no template and nothing linking to them, so they aren't routed.
+  # The License and Credits pages were removed.
   scope 'home', controller: 'home', as: 'home' do
     get :index
-    get :license
-    get :credits
   end
 
   scope 'oauth', controller: 'oauth', as: 'oauth' do
