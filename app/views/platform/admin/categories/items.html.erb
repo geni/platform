@@ -32,10 +32,11 @@
 				<tbody>
 				  <%
 				    @children.each_with_index do |child, index|
-				        child_name = child.name.gsub("'", "\\'")
 				  %>
 				  <tr class='data_row <%=(index % 2 == 0) ? "wf_row_even" : "wf_row_odd"%>'>
-				    <td style="padding:3px;"><%=link_to_function(child_name, "openSubCategory(\"#{child.id}\", \"#{child_name}\");")%></td>
+				    <td style="padding:3px;"><%# The name as JSON: it used to have only its ' backslashed, which showed on the link as \' and
+				        let a " end the string. %>
+				    <%=link_to_function(child.name, "openSubCategory(#{child.id.to_i.to_json}, #{child.name.to_s.to_json});")%></td>
 				    <td style="padding:3px;"><%=child.keyword%></td>
             <td style="padding:3px;"><%=child.position%></td>
 				    <td style="padding:3px;"><%=child.children.size%></td>

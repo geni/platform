@@ -77,7 +77,8 @@ module Platform
           names << p.name
           p = p.parent
         end
-        names.reverse.join(" &raquo; ")
+        # The » character, not "&raquo;": the views escape this, so the entity showed up as text.
+        names.reverse.join(" » ")
       end
     end
 

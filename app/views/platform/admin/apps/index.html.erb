@@ -11,13 +11,9 @@
   [:developer_id, lambda{|app| link_to(h(app.developer.name), "") if app.developer}],
   [:name, lambda{|app| h(app.name)}],
   [:url, lambda{|app| link_to(h(app.url), app.url)}],
-  [:permissions, lambda{|app| app.permissions.blank? ? "" : app.permissions.split(',').join('<br>') }],
+  [:permissions, lambda{|app| app.permissions.blank? ? "" : safe_join(app.permissions.split(','), tag.br) }],
   [:categories, lambda{|app|
-      html = []
-      html << "<div id='app_categories_#{app.id}'>"
-      html << render(partial: "categories", locals: {app: app})
-      html << "</div>"
-      html.join("\n")
+      content_tag(:div, render(partial: "categories", locals: {app: app}), id: "app_categories_#{app.id}")
   }],
   :state,
   :created_at,

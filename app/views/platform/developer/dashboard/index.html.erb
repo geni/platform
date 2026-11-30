@@ -45,7 +45,7 @@
                       <% @apps.each do |app|
                           apps << link_to(h(app.versioned_name), anchor: "app_#{app.id}")
                          end %>
-                      <%= apps.join(" | ") %> (<%=link_to(tr("change", "Dashboard preferences link"), controller: "/platform/developer/dashboard", action: :settings)%>)
+                      <%= safe_join(apps, " | ") %> (<%=link_to(tr("change", "Dashboard preferences link"), controller: "/platform/developer/dashboard", action: :settings)%>)
                     </td>
                   </tr>
                 </table>

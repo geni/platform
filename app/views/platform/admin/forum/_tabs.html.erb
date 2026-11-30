@@ -15,7 +15,7 @@
 
 <div class="section_title">
   <span style="font-size:12px; float:right; padding-top:5px;">
-    <%=links.join(" | ")%>
+    <%= safe_join(links, " | ") %>
   </span>
   <%=current_tab %>
 </div>

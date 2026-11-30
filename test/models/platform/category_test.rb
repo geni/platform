@@ -30,7 +30,7 @@ module Platform
       puzzle = Platform::Category.create!(parent: games, keyword: 'puzzles', name: 'Puzzles')
 
       assert_equal 'Root', root.full_name
-      assert_equal 'Root &raquo; Games &raquo; Puzzles', puzzle.full_name
+      assert_equal 'Root » Games » Puzzles', puzzle.full_name
     end
 
     ##########################################################################

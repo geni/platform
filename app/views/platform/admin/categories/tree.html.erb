@@ -31,8 +31,8 @@
 		</STYLE>
 
   <%= javascript_tag do %>
-		var selectedCategoryId = '<%= @category.id %>';
-		var selectedCategoryName = '<%= @category.name %>';
+		var selectedCategoryId = '<%= j @category.id.to_s %>';
+		var selectedCategoryName = '<%= j @category.name.to_s %>';
 
 		USETEXTLINKS = 1
 		STARTALLOPEN = 0

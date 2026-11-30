@@ -154,24 +154,17 @@ module Platform
       end
     end
 
+    # The user's photo, linked to them with linked: true.  It used to build the link and then
+    # return the bare image, so photos were never links -- and wrote the host's photo URL into
+    # <img src='...'> unescaped.
     def platform_user_mugshot_tag(user, options = {})
-      if user and !Platform::Config.user_mugshot(user).blank?
-        img_url = Platform::Config.user_mugshot(user)
-      else
-        img_url = Platform::Config.silhouette_image(user)
-      end
+      img_url = Platform::Config.user_mugshot(user) if user
+      img_url = Platform::Config.silhouette_image(user) if img_url.blank?
 
-      img_tag = "<img src='#{img_url}' style='width:48px'>"
+      img = tag.img(src: img_url, style: 'width:48px', alt: user ? Platform::Config.user_name(user).to_s : '')
 
-      link = Platform::Config.user_link(user) if options[:linked]
-
-      if user and link
-        link_to(img_tag, link)
-      else
-        img_tag
-      end
-
-      img_tag.html_safe
+      link = Platform::Config.user_link(user) if user and options[:linked]
+      link.present? ? link_to(img, link) : img
     end
 
     def platform_help_icon_tag(path = "index", opts = {})

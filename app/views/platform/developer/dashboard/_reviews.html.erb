@@ -44,7 +44,7 @@
 						  </table>
 						</td>
             <td style="text-align:left; vertical-align:top; padding-top:3px;">
-						    <%=platform_rating_tag(review, width: "12px;") %> - <%=review.comment ? review.toHTML : "<span style='color:#ccc'>#{tr('no comment')}</span>" %>
+						    <%=platform_rating_tag(review, width: "12px;") %> - <% if review.comment %><bdi><%= review.toHTML %></bdi><% else %><span style="color:#ccc"><%= tr('no comment') %></span><% end %>
 						</td>
 		    </tr>
 		  <% end %>

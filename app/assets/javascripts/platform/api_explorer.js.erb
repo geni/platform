@@ -502,21 +502,25 @@ function callApi(path, method, params) {
 function formatResponse(response_text) {
   var response = response_text;
 
+  // JSON.parse rather than eval: the response is data, and an error page is not JavaScript.
+  // Anything that isn't JSON is shown as plain text -- innerText needs no escaping, and escape()
+  // here URL-encoded it into %3C%21DOCTYPE...
   if (typeof response_text == 'string') {
     try {
-      response = eval("[" + response_text + "]")[0];
+      response = JSON.parse(response_text);
     } catch (err) {
-      Platform.element("response_data").innerText = escape(response_text);
+      api_response_formatter = null;
+      Platform.element("response_data").innerText = response_text;
       return;
     }
   }
 
-  if (typeof response == 'object') {
+  if (response !== null && typeof response == 'object') {
     Platform.element("response_data").innerHTML = "";
     api_response_formatter = new JSONFormatter(response, "response_data", {'hide_toolbar': true, 'hide_border': true});
   } else {
     api_response_formatter = null;
-    Platform.element("response_data").innerHTML = "Invalid response: " + escape(response_text);
+    Platform.element("response_data").innerText = "Invalid response: " + response_text;
   }
 }
 
