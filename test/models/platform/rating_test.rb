@@ -60,5 +60,16 @@ module Platform
       assert_equal '', Platform::Rating.new.toHTML
     end
 
+    # The pages print it with <%= %>.  It came back as a plain string, so the page escaped it a
+    # second time and people saw "&amp;lt;" and "<br>" as text instead of their review.
+    test 'toHTML is marked safe, so a page shows it once-escaped' do
+      html = Platform::Rating.new(comment: "<b>nice</b> & cheap\napp").toHTML
+      assert_predicate html, :html_safe?
+
+      page = Nokogiri::HTML.fragment(ERB::Util.html_escape(html))
+      assert_equal '<b>nice</b> & cheapapp', page.text
+      assert_equal ['br'], page.element_children.map(&:name)
+    end
+
   end # class RatingTest
 end # module Platform

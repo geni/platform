@@ -54,7 +54,9 @@ module Platform
 
     def toHTML
       return '' unless message
-      ERB::Util.html_escape(message).gsub("\n", "<br>")
+      # Escaped first, so the only markup is the <br>s -- and marked safe, or the page escapes
+      # it again and shows the &lt; and <br> as text.
+      ERB::Util.html_escape(message).gsub("\n", "<br>").html_safe
     end
 
   end # class ForumMessage

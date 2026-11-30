@@ -91,6 +91,17 @@ module Platform
       assert_equal '', Platform::ForumMessage.new.toHTML
     end
 
+    # The pages print it with <%= %>.  It came back as a plain string, so the page escaped it a
+    # second time and people saw "&amp;lt;" and "<br>" as text instead of their message.
+    test 'toHTML is marked safe, so a page shows it once-escaped' do
+      html = Platform::ForumMessage.new(message: "<script>x</script> & co\nsecond line").toHTML
+      assert_predicate html, :html_safe?
+
+      page = Nokogiri::HTML.fragment(ERB::Util.html_escape(html))
+      assert_equal '<script>x</script> & cosecond line', page.text
+      assert_equal ['br'], page.element_children.map(&:name)
+    end
+
 private
 
     def topic

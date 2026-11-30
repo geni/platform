@@ -55,7 +55,9 @@ module Platform
 
     def toHTML
       return '' unless comment
-      Platform.escape_html(comment).gsub("\n", "<br>")
+      # Escaped first, so the only markup is the <br>s -- and marked safe, or the page escapes
+      # it again and shows the &lt; and <br> as text.
+      Platform.escape_html(comment).gsub("\n", "<br>").html_safe
     end
 
   end # class Rating
