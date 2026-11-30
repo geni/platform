@@ -24,7 +24,7 @@
   [:actions, lambda{|s|
       html = []
    	  html << link_to_function("edit", "tr8nLightbox.show('/platform/admin/apps/lb_scope?scope_id=#{s.id}', {\"height\":300})")
-   	  html << link_to("delete", {action: :delete_scope, scope_id: s.id}, confirm: "Are you sure you want to delete this scope?")
+   	  html << platform_post_link_to("delete", {action: :delete_scope, scope_id: s.id}, confirm: "Are you sure you want to delete this scope?")
       html.join(" | ").html_safe
   }, 'padding:5px;text-align:right;white-space:nowrap;']
 

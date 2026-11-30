@@ -178,6 +178,45 @@ module Platform
       link_to(image_tag("platform/images/help.png", style: "border:0px; vertical-align:middle;", title: trl("Help")), opts.merge({controller: "/platform/developer/help", action: path}), target: "_new")
     end
 
+    # A link that POSTs, for actions that change data.
+    #
+    # Rails 2.3's link_to(method: :post, confirm: ...) wrote inline javascript that built a form
+    # and asked for confirmation.  Since Rails 3 it only writes data-method, which does nothing
+    # without rails-ujs or Turbo -- neither of which Platform or its host loads -- and confirm:
+    # is no longer an option at all.  So those links were sent as GETs, which the actions ignore,
+    # and never asked.  button_to builds a real form, CSRF token included.
+    #
+    # The button is styled as a link (.platform_post_link) unless a class is given, and the form
+    # is inline so it can sit in a sentence or a " | " list.  Pass the label, or a block for
+    # markup.
+    #
+    # Always a <button>: button_to is handed a block even for a plain label.  Without one it
+    # renders <input type="submit"> in a host whose button_to_generates_button_tag is off (any
+    # load_defaults before 7.0), which button.platform_post_link doesn't style -- so these would
+    # have been grey form buttons there.
+    def platform_post_link_to(label_or_url, url_or_options = nil, options = nil, &block)
+      if block
+        url, options = label_or_url, url_or_options || {}
+      else
+        label, url, options = label_or_url, url_or_options, options || {}
+      end
+
+      options = options.dup
+      confirm = options.delete(:confirm)
+      options[:class] ||= 'platform_post_link'
+      # The caller's form: options are kept, not replaced -- its style follows display:inline, and
+      # its onsubmit only runs once the confirmation (if any) has been accepted.
+      form = (options[:form] || {}).to_h.symbolize_keys
+      form[:style] = ['display:inline', form[:style]].compact.join('; ')
+      if confirm
+        form[:onsubmit] = "if (!confirm('#{escape_javascript(confirm)}')) return false;#{" #{form[:onsubmit]}" if form[:onsubmit]}"
+      end
+      options[:form] = form
+
+      block ||= -> { label }
+      button_to(url, options, &block)
+    end
+
   private
 
     # One arrow of a toggler.  The entity has to reach link_to already safe -- link_to escapes

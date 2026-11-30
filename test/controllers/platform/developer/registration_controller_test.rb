@@ -48,4 +48,15 @@ class Platform::Developer::RegistrationControllerTest < Platform::ControllerTest
     assert_redirected_to '/platform/developer/apps/new'
   end
 
+  # Agree used to be link_to(method: 'POST'), which needs rails-ujs to become a POST.  Without
+  # it the browser sent a GET -- which the route refuses, and the action would ignore anyway.
+  test 'the agree button posts to proceed' do
+    login_as user
+    get :index
+
+    assert_select 'form[method=post][action=?]', '/platform/developer/registration/proceed' do
+      assert_select 'button.button', 'Agree'
+    end
+  end
+
 end # class Platform::Developer::RegistrationControllerTest
