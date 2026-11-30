@@ -168,6 +168,21 @@
   .api_explorer_row select:focus,
   form .admin_table.admin_table select:focus { outline:2px solid #3B5998; outline-offset:1px; }
 
+/* Right-to-left languages (dir="rtl" comes from the current tr8n language -- platform_dir).
+ * Floats and physical left/right don't mirror by themselves; these do.  URLs, tokens and code
+ * stay left to right.
+ */
+  [dir=rtl] .flt_r                      {float:left}
+  /* 49 inline style="float:right"s in 37 views (headings' side links, Launch Application, the
+     pagers) stay right in a right-to-left page and collide with the heading. */
+  [dir=rtl] [style*="float:right"], [dir=rtl] [style*="float: right"] {float:left !important}
+  [dir=rtl] .horiz_list li              {float:right; margin-left:10px; margin-right:-11px; border-left:0; border-right:solid 1px #ccc;}
+  [dir=rtl] .right_horiz_list           {text-align:right}
+  [dir=rtl] .right_horiz_list li        {float:right; margin-right:10px; margin-left:-11px; border-right:0; border-left:solid 1px #ccc;}
+  [dir=rtl] pre, [dir=rtl] code         {direction:ltr; text-align:left; unicode-bidi:embed;}
+  [dir=rtl] .api_explorer_row select,
+  [dir=rtl] form .admin_table.admin_table select {padding:0 10px 0 30px; background-position:left 10px center;}
+
 /* Buttons
  *
  * One shape for <a>, <button> and <input>, with or without an inner <span> -- the old skin put

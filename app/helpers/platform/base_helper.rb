@@ -167,6 +167,25 @@ module Platform
       link.present? ? link_to(img, link) : img
     end
 
+    # The current language's text direction and locale, for dir= and lang=.  The Platform headers
+    # had dir="ltr" written in, so a right-to-left language was laid out left to right.
+    def platform_dir
+      language = platform_current_language
+      language.respond_to?(:dir) ? language.dir : 'ltr'
+    end
+
+    def platform_locale
+      language = platform_current_language
+      language.respond_to?(:locale) && language.locale.present? ? language.locale : 'en'
+    end
+
+    # tr8n's language for this request (Tr8n::Config.init sets it); nil when tr8n is off.
+    def platform_current_language
+      Tr8n::Config.enabled? ? Tr8n::Config.current_language : nil
+    rescue StandardError
+      nil
+    end
+
     def platform_help_icon_tag(path = "index", opts = {})
       link_to(image_tag("platform/images/help.png", style: "border:0px; vertical-align:middle;", title: trl("Help")), opts.merge({controller: "/platform/developer/help", action: path}), target: "_new")
     end

@@ -2,7 +2,7 @@
 
 <% if Platform::Config.enable_developer_tabs? %>
 	<% if platform_developer_tabs.size > 1 %>
-		<div class="translations_navigation" dir="ltr">
+		<div class="translations_navigation" dir="<%= platform_dir %>">
 		  <div style="font-size:22px; font-weight: bold;padding-bottom:15px;">
 			  <%=tr("Platform Developer Tools", "Platform developer tools label")%>
 			</div>
@@ -31,5 +31,5 @@
 		</div>
 	<% end %>
 <% end %>
-<div class="platform" dir="ltr">
+<div class="platform" dir="<%= platform_dir %>">
   
