@@ -27,6 +27,31 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
     assert_select 'div.platform-authorize-outer'
   end
 
+  # The web consent page is drawn inside the host's oauth_layout, but was still written as a
+  # whole page of its own -- so the browser got one <html>, <head> and <body> inside another.
+  test 'the web consent page is one page, inside the host layout' do
+    login_as user
+
+    get :authorize, params: {client_id: app.id}
+    assert_response :success
+
+    assert_equal 1, @response.body.scan(/<html[\s>]/i).size
+    assert_equal 1, @response.body.scan(/<body[\s>]/i).size
+    assert_equal 1, @response.body.scan(/<!DOCTYPE/i).size
+    # Its stylesheets go in the layout's head, not the page body.
+    assert_select 'head link[rel=stylesheet][href*="platform/components"]'
+    assert_select 'head link[rel=stylesheet][href*="platform/layout"]'
+  end
+
+  test 'the web consent page follows a right-to-left language' do
+    login_as user
+    Tr8n::Config.stubs(:enabled?).returns(true)
+    Tr8n::Config.stubs(:current_language).returns(Tr8n::Language.new(locale: 'he', english_name: 'Hebrew', right_to_left: true))
+
+    get :authorize, params: {client_id: app.id}
+    assert_select 'div.page_bd[dir=rtl][lang=he] div.platform-authorize-outer'
+  end
+
   # Ticket 19135
   test 'grant_type password allowed' do
     user.update!(name: 'foo', password: 'bar')
