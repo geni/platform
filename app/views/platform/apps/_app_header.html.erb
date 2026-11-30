@@ -58,7 +58,7 @@
   <div class="inner">
     <div class="hd">
       <span style="float:right;">
-         <%=link_to(tr('Launch Application', 'Client application action label'), h(@app.app_url), class: 'button super blue medium') %>
+         <%=link_to(tr('Launch Application', 'Client application action label'), @app.app_url, class: 'button super blue medium', target: '_blank', rel: 'noopener noreferrer') %>
       </span>
 
       <h1><%= h(@app.name) %></h1>

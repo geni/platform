@@ -4,26 +4,37 @@
 <%= stylesheet_link_tag("platform/api_explorer.css") %>
 
 <style>
-  input.path {
-    width:530px;
-    padding:0px;
-    margin:0px;
-    font-size:12px;
-    font-weight:bold;
-    vertical-align:middle;
-    border:0;
-    border-color:transparent;
-    outline: 0;
-    -webkit-box-shadow: none !important;
-    -moz-box-shadow: none !important;
-    box-shadow: none !important;
+  /* The explorer's two control rows.  Every control is the same height and centred in its
+     cell; the token field and the path box are flex rows, so the input stretches to fill the
+     space instead of a fixed width pushing it -- or the X -- onto a second line. */
+  .api_explorer_row               { width:100%; border-collapse:separate; border-spacing:0; }
+  .api_explorer_row td            { vertical-align:middle; padding:0; }
+  .api_explorer_row td + td       { padding-inline-start:8px; }
+  .api_explorer_row select,
+  .api_explorer_row input[type=text] { box-sizing:border-box; height:30px; margin:0; font-size:12px; }
+
+  .api_token_field                { display:flex; align-items:center; gap:8px; }
+  .api_token_field input          { flex:1; min-width:0; padding:0 6px; }
+
+  .api_path_box                   { display:flex; align-items:center; height:30px; box-sizing:border-box;
+                                    border:1px solid #ccc; background:#fff; font-size:12px; color:#888; }
+  .api_path_box .api_path_prefix  { padding-inline-start:6px; white-space:nowrap; }
+  /* The API list toggle: its own full-height area at the end of the box, with room either side
+     of the arrow and a divider from the path. */
+  .api_path_box .api_path_toggle  { align-self:stretch; display:flex; border-inline-start:1px solid #E1E5EB; }
+  .api_path_box .api_path_toggle a { display:flex; align-items:center; padding:0 10px; line-height:0; }
+  .api_path_box .api_path_toggle a:hover { background:#F6F8FB; }
+
+  .api_explorer_row input.path {
+    flex:1; min-width:0; height:28px; padding:0 0 0 1px; margin:0;
+    font-size:12px; font-weight:bold; color:#333;
+    border:0; outline:0; box-shadow:none !important; background:transparent;
   }
-  .path:focus {
-    outline: 0;
-    -webkit-box-shadow: none !important;
-    -moz-box-shadow: none !important;
-    box-shadow: none !important;
-  }
+
+  .api_toolbar        { display:flex; justify-content:space-between; align-items:center;
+                        padding:4px; font-size:12px; background:#eee; border:1px dotted #ccc; }
+  .api_toolbar_group  { display:flex; align-items:center; gap:4px; }
+  .api_toolbar img    { height:14px; vertical-align:middle; }
 </style>
 
 <div class="section_title">
@@ -36,20 +47,23 @@
 <div class="section_box">
 	<% if platform_current_developer and platform_current_developer.app_options.any?  %>
 	  <div class="section_box" style="margin-top:5px;margin-bottom:0px;">
-			<table style="width:100%">
+			<table class="api_explorer_row">
 				<tr>
-					<td style="width:200px; vertical-align:middle">
-						<%=select_tag("app_id", options_for_select(platform_current_developer.app_options, params[:app_id]), style: "width:95%")%>
+					<td style="width:200px;">
+						<%=select_tag("app_id", options_for_select(platform_current_developer.app_options, params[:app_id]), style: "width:100%")%>
 					</td>
-					<td><%=text_field_tag(:access_token, "", style: "width:95%;", placeholder: "Paste an access token or click on the 'Get Access Token' button to generate one.")%> &nbsp;
-					  <%=link_to_function("X", "clearAccessToken()")%>
+					<td>
+						<div class="api_token_field">
+							<%=text_field_tag(:access_token, "", dir: "ltr", placeholder: "Paste an access token or click on the 'Get Access Token' button to generate one.")%>
+							<%=link_to_function("X", "clearAccessToken()", title: "Clear the access token")%>
+						</div>
             <%= javascript_tag do %>
               function clearAccessToken() {
                 Platform.element('access_token').value = '';
               }
             <% end %>
 					</td>
-					<td style="width:150px; text-align:right;">
+					<td style="width:1%; white-space:nowrap; text-align:right;">
 						<%= link_to_function(trl('Get Access Token', 'Client application action label'), "getAccessToken()", class: 'button super blue medium') %>
 					</td>
 				</tr>
@@ -58,20 +72,23 @@
 	<% end %>
 
   <div class="section_box" style="margin-top:5px;background-color:#EFF8FF">
-  	<table>
+  	<table class="api_explorer_row">
   		<tr>
-        <td style="width:50px;">
+        <td style="width:1%;">
           <%=select_tag("api_version", options_for_select(Platform::Config.api_supported_version_options, @api_version), onChange: "switchApiVersion()")%>
         </td>
-  			<td style="width:80px;">
+  			<td style="width:1%;">
 				  <%=select_tag("request_method", options_for_select(['GET', 'POST', 'PUT', 'DELETE'], params[:method] || 'GET'), onChange: "switchRequestMethod()")%>
   			</td>
-				<td style="border:1px solid #ccc;padding:0px;margin:0px;font-size:12px;color:#888;vertical-align:middle; background-color:white;">
-				  <span style="float:right;padding-right:5px;"><%=link_to_function(image_tag("platform/images/arrow_down.gif"), "toggleApiOptions(this)")%></span>
-				  <span style="padding-left:5px;vertical-align:middle;white-space:nowrap;">//<%=Platform::Config.api_base_url%></span>
-          <%=text_field_tag(:api_path, params[:path], class: "path")%>
+				<td>
+				  <%# Always left to right: it is a URL. %>
+				  <div class="api_path_box" dir="ltr">
+				    <span class="api_path_prefix">//<%=Platform::Config.api_base_url%></span>
+            <%=text_field_tag(:api_path, params[:path], class: "path")%>
+				    <span class="api_path_toggle"><%=link_to_function(image_tag("platform/images/arrow_down.gif"), "toggleApiOptions(this)")%></span>
+				  </div>
 				</td>
-				<td style="padding-left:5px;text-align:right;">
+				<td style="width:1%; white-space:nowrap; text-align:right;">
           <%= link_to_function(trl('Submit', 'Client application action label'), "clearHistoryAndSubmitRequest();", class: 'button super blue medium') %>
 				</td>
         <%= javascript_tag do %>
@@ -101,17 +118,20 @@
   	</table>
   </div>
 
-  <div style="font-size:12px; background-color:#eee;padding:3px;border:1px dotted #ccc;">
-	  <div style="float:right;">
-	    <%=link_to_function('<<', "makePreviousCall()", class: "button super gray small", id: "history_previous") %>
-	    <%=link_to_function('>>', "makeNextCall()", class: "button super gray small", id: "history_next") %>
-  	  <%=link_to_function(image_tag("platform/images/arrow_down.gif", style: "vertical-align:middle"), "toggleApiHistory(this)", class: "button super gray small") %>
-		</div>
-
-		<%=link_to_function(image_tag("platform/images/clipboard_icon.gif", style: "height:14px;"), "copyToClipboard(this)", class: "button super gray small", id: "") %>
-    <%=link_to_function(image_tag("platform/images/world_link.png", style: "height:14px;"), "copyUrlToClipboard(this)", class: "button super gray small", id: "") %>
-    <%=link_to_function(image_tag("platform/images/minus_node.png", style: "height:14px;"), "collapseAllResponseObjects()", class: "button super gray small", id: "") %>
-    <%=link_to_function(image_tag("platform/images/plus_node.png", style: "height:14px;"), "expandAllResponseObjects()", class: "button super gray small", id: "") %>
+  <%# A flex row, not a float: the floated history buttons hung out of the strip and pushed
+      into the response box below, narrowing it. %>
+  <div class="api_toolbar">
+    <div class="api_toolbar_group">
+      <%=link_to_function(image_tag("platform/images/clipboard_icon.gif", style: "height:14px;"), "copyToClipboard(this)", class: "button super gray small", id: "") %>
+      <%=link_to_function(image_tag("platform/images/world_link.png", style: "height:14px;"), "copyUrlToClipboard(this)", class: "button super gray small", id: "") %>
+      <%=link_to_function(image_tag("platform/images/minus_node.png", style: "height:14px;"), "collapseAllResponseObjects()", class: "button super gray small", id: "") %>
+      <%=link_to_function(image_tag("platform/images/plus_node.png", style: "height:14px;"), "expandAllResponseObjects()", class: "button super gray small", id: "") %>
+    </div>
+    <div class="api_toolbar_group">
+      <%=link_to_function('<<', "makePreviousCall()", class: "button super gray small", id: "history_previous") %>
+      <%=link_to_function('>>', "makeNextCall()", class: "button super gray small", id: "history_next") %>
+      <%=link_to_function(image_tag("platform/images/arrow_down.gif", style: "vertical-align:middle"), "toggleApiHistory(this)", class: "button super gray small") %>
+    </div>
   </div>
   <div class="section_box response_data" id="response_data" style="margin-top:5px;">
 

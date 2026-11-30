@@ -106,8 +106,10 @@ Author URI: http://geni.com
     .inset .inner               {border:1px solid #e1e5e8;border-color:#b1b3b7 #e1e5e8 #e1e5e8;border-width:2px 1px 1px;padding:10px;}
     .simple .inner              {border:solid 1px #ccc;padding:10px;}
     .simple.light_yellow .inner {border-color:DarkKhaki;}
-    .outline                    {border:solid 1px #ccc;padding:4px;background:#fbfbfb}
-    .outline .inner             {border:solid 1px #ddd;background:#fff;padding:10px;}
+    /* The three cards: one border with rounded corners, like #banner above -- it was a border, 4px
+       of padding and a second border on .inner. */
+    .outline                    {border:solid 1px #c2c2c2;border-radius:11px;padding:0;background:#fff;overflow:hidden}
+    .outline .inner             {border:0;background:#fff;padding:16px 20px;}
     .basic .inner               {padding:10px;}
     .basic_hd                   {border-bottom:solid 1px #ccc;}
     .basic_hd h2                {margin:0 0 4px}

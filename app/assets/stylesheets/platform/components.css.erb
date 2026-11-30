@@ -131,21 +131,98 @@
   button.platform_post_link             {background:none;border:0;padding:0;margin:0;font:inherit;color:#3B5998;cursor:pointer}
   button.platform_post_link:hover       {text-decoration:underline}
 
-/* Button Skins */
+/* Form tables: label in the first column, field in the second -- the admin lightboxes.  These
+ * sit outside .platform, so .platform .admin_table doesn't reach them, and layout.css's
+ * td,th {vertical-align:top} pinned each label to the top of a row its taller field filled.
+ * Labels centre on their field, except beside a textarea, where they stay level with its first
+ * line.  Only tables inside a form: the admin view pages' data tables keep their top alignment.
+ */
+  /* .admin_table twice: the app and developer lightboxes are .tr8n forms, and tr8n.css's
+     .tr8n .admin_table th / td (top-aligned, grey bordered cells) would otherwise win. */
+  form .admin_table.admin_table                     {width:100%; border:0; border-collapse:separate; border-spacing:0 6px; background:none;}
+  form .admin_table.admin_table tr:hover            {background:none;}
+  form .admin_table.admin_table th                  {vertical-align:middle; text-align:start; font-weight:bold; padding:0; padding-inline-end:12px; white-space:nowrap; border:0; background:none;}
+  form .admin_table.admin_table td                  {vertical-align:middle; padding:0; border:0;}
+  form .admin_table.admin_table tr:has(textarea) th {vertical-align:top; padding-top:7px;}
+  form .admin_table.admin_table input[type=text],
+  form .admin_table.admin_table input[type=password],
+  form .admin_table.admin_table select              {box-sizing:border-box; width:100%; height:30px; margin:0; padding:0 8px; font-size:13px; border:1px solid #C5CBD3; border-radius:2px;}
+  form .admin_table.admin_table textarea            {box-sizing:border-box; width:100%; margin:0; padding:6px 8px; font-size:13px; border:1px solid #C5CBD3; border-radius:2px;}
+  form .admin_table.admin_table input[type=checkbox]{margin:0; vertical-align:middle;}
 
-  .button {-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px;-webkit-box-shadow: rgba(0, 0, 0, 0.246094) 0px 1px 3px;-moz-box-shadow: rgba(0, 0, 0, 0.246094) 0px 1px 3px;background-color: #222;border-bottom: 1px solid rgba(0, 0, 0, 0.246094);color: white !important;cursor: pointer;display: inline-block;font-size: 13px;font-weight: bold;line-height: 1;overflow: visible;padding: 5px 15px 6px;position: relative;text-decoration: none !important;width: auto;}
+/* Dropdowns: the browser's own arrow sits against the right edge, and can't be padded.  So it is
+ * replaced with a drawn chevron 10px in, and the text is kept clear of it.  For the API
+ * Explorer's controls and the admin form tables; will_filter's compact filter selects keep
+ * their own look.
+ */
+  .api_explorer_row select,
+  form .admin_table.admin_table select {
+    -webkit-appearance:none; -moz-appearance:none; appearance:none;
+    padding:0 30px 0 10px;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+    border:1px solid #C5CBD3; border-radius:2px; cursor:pointer;
+  }
+  /* Room for the longest option ("v 2.0.0", "DELETE") and the arrow: the request row's cells
+     shrink to fit, and some browsers size a select without its right padding. */
+  .api_explorer_row select { min-width:92px; }
+  .api_explorer_row select:focus,
+  form .admin_table.admin_table select:focus { outline:2px solid #3B5998; outline-offset:1px; }
 
-  .super.button {background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAeCAYAAADtlXTHAAAABGdBTUEAAK/INwWK6QAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAABYSURBVHjaZM27EcAgDANQSzZZgP0XpKLh20BM7mjS6J7kwrrWEuScgZQS2HsXjjHEdaqytfZ4kLXWU81lruAK9wqWUuBVvni3n+4Pc9nRnFOUZFQAcQswAI/sUZSGPd0tAAAAAElFTkSuQmCC) repeat-x 0 bottom;background-position:0 bottom;border: 1px solid rgba(0, 0, 0, 0.246094);font-size: 12px;padding: 0px;}
-  .super.button span {border-top: 1px solid rgba(255, 255, 255, 0.199219);display: block;line-height: 1;padding: 4px 15px 6px;}
+/* Buttons
+ *
+ * One shape for <a>, <button> and <input>, with or without an inner <span> -- the old skin put
+ * the padding on the span, so submit_tag buttons (an <input>, which can't hold one) had none.
+ * Colour classes: blue (primary), white and gray (secondary), green.  Sizes: small, medium
+ * (the default), large, xlarge.  "super" is kept on the markup but no longer needed.
+ *
+ * B repeats the class to outrank tr8n's components.css and tr8n.css, which carry the old skin
+ * (.super.button {padding:0}, .large.super.button span {...}) and load after this file on most
+ * pages -- and .platform input {padding:3px}.  With these selectors the order doesn't matter.
+ */
+<% b = ".button.button.button" %>
 
-  .green.button {background-color: #91BD09;}
-  .green.button:hover {background-color:#749a02}
+  <%= b %> {
+    display:inline-block; box-sizing:border-box; margin:0; vertical-align:middle;
+    padding:6px 14px; border:1px solid #3E6590; border-radius:3px;
+    background:#4A77A8; color:#fff !important;
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.15);
+    font:bold 13px/1.2 Arial, Helvetica, sans-serif; text-align:center; white-space:nowrap;
+    text-decoration:none !important; cursor:pointer;
+    -webkit-appearance:none; appearance:none;
+  }
+  <%= b %>.button span {display:inline; padding:0; border:0; background:none; font:inherit; line-height:inherit;}
 
-  .blue.button {background-color:#5689c0}
-  .blue.button:hover {background-color:#4a77a8}
+  <%= b %>:hover {background:#3E6590;}
+  <%= b %>:active {background:#345579; box-shadow:inset 0 1px 2px rgba(0,0,0,0.2);}
+  <%= b %>:focus-visible {outline:2px solid #3B5998; outline-offset:2px;}
 
-  .large.super.button span {padding: 7px 20px 9px;font-size:13px;}
-  .xlarge.super.button span {padding: 8px 20px 10px;font-size:16px;}
+  <%= b %>.blue {background:#4A77A8; border-color:#3E6590; color:#fff !important;}
+  <%= b %>.blue:hover {background:#3E6590;}
+  <%= b %>.blue:active {background:#345579;}
+
+  <%= b %>.white {background:#fff; border-color:#B4C2D6; color:#3B5998 !important; box-shadow:inset 0 -1px 0 rgba(0,0,0,0.06);}
+  <%= b %>.white:hover {background:#EEF3F9;}
+  <%= b %>.white:active {background:#E2E9F2;}
+
+  <%= b %>.gray {background:#E9ECF0; border-color:#C5CBD3; color:#4A4F57 !important; box-shadow:inset 0 -1px 0 rgba(0,0,0,0.06);}
+  <%= b %>.gray:hover {background:#DFE3E8;}
+  <%= b %>.gray:active {background:#D4D9E0;}
+
+  <%= b %>.green {background:#4E7D12; border-color:#41690F; color:#fff !important;}
+  <%= b %>.green:hover {background:#41690F;}
+  <%= b %>.green:active {background:#365A0C;}
+
+  /* At least 5px of padding at every size. */
+  <%= b %>.small  {padding:5px 10px;  font-size:11px;}
+  <%= b %>.medium {padding:6px 14px;  font-size:13px;}
+  <%= b %>.large  {padding:8px 18px;  font-size:14px;}
+  <%= b %>.xlarge {padding:10px 22px; font-size:16px;}
+
+  <%= b %>[disabled], <%= b %>.disabled {opacity:0.5; cursor:default; pointer-events:none;}
+
+  @media (prefers-reduced-motion: no-preference) {
+    <%= b %> {transition:background-color 0.1s ease;}
+  }
 
 /* Icons */
 

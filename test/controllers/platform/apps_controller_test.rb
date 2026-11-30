@@ -99,6 +99,30 @@ class Platform::AppsControllerTest < Platform::ControllerTestCase
     assert_equal ['Findable'], assigned(:search_apps).collect(&:name)
   end
 
+  # The pager (_paginator): nothing for one page; otherwise the button with nowhere to go is a
+  # disabled span rather than a grey link that called goPage with no page.
+  test 'the search pager only appears for more than one page' do
+    login_as user
+    category
+    create_app(name: 'Findable one')
+
+    get :index, params: {search: 'Findable'}
+    assert_select '#searched_apps .button', 0
+  end
+
+  test 'the search pager disables the button with nowhere to go' do
+    login_as user
+    category
+    create_app(name: 'Findable one')
+    create_app(name: 'Findable two')
+    Platform::Config.stubs(:searched_apps_per_page).returns(1)
+
+    get :index, params: {search: 'Findable'}
+    assert_select '#searched_apps span.button.disabled[aria-disabled=true]', text: '<<'
+    assert_select '#searched_apps a.button', text: '>>'
+    assert_select '#searched_apps a.button', text: '<<', count: 0
+  end
+
   test 'index searches by description' do
     login_as user
     category

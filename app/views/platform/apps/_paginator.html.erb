@@ -1,4 +1,13 @@
-<%=tr("Page {num} of {count}", "", {num: apps.current_page, count: apps.total_pages})%> 
-&nbsp;
-<%=link_to_function('<<', "goPage('#{element_id}', '#{apps.previous_page}')", class: "button super #{apps.previous_page.blank? ? 'gray' : 'blue'} small") %>
-<%=link_to_function('>>', "goPage('#{element_id}', '#{apps.next_page}')", class: "button super #{apps.next_page.blank? ? 'gray' : 'blue'} small") %>
+<%# Only when there is more than one page.  The button with nowhere to go is disabled -- it used to
+    be grey but still clickable, calling goPage with no page.  The class keeps it in the line. %>
+<% if apps.total_pages.to_i > 1 %>
+  <%=tr("Page {num} of {count}", "", {num: apps.current_page, count: apps.total_pages})%>
+  &nbsp;
+  <% [['<<', apps.previous_page], ['>>', apps.next_page]].each do |label, target| %>
+    <% if target.blank? %>
+      <span class="button super gray small disabled" aria-disabled="true"><%= label %></span>
+    <% else %>
+      <%=link_to_function(label, "goPage('#{j element_id}', '#{target.to_i}')", class: "button super blue small") %>
+    <% end %>
+  <% end %>
+<% end %>

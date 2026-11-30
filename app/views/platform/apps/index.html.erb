@@ -1,9 +1,13 @@
 <%= render partial: "/platform/common/header" %>
 
 <style>
+  /* flow-root contains the floated pager, so the underline runs below its buttons rather than
+     through them; line-height centres the title on the buttons. */
   .apps_header {
-    padding-bottom:5px;
-    margin-bottom:5px;
+    display:flow-root;
+    line-height:26px;
+    padding-bottom:8px;
+    margin-bottom:12px;
     font-size:14px;
     border-bottom: 1px solid #ccc;
     font-weight:bold;
@@ -23,39 +27,42 @@
     padding-bottom:10px;
   }
 
-  .cat_item {
-    padding-left:10px;
-    padding-top:5px;
-    padding-bottom:5px;
-    font-size:12px;
-    border-bottom: 1px dotted #ccc;
-  }
+  /* The directory sidebar: search, then categories.  The selected category used to be a solid
+     blue block, which read as a button -- with one category, as the only thing in the box. */
+  /* Wide enough for the search box and its button, which used to overflow a 220px cell and run
+     into the results column. */
+  /* .platform td.apps_sidebar: platform.css has .platform td {padding:0}, which outranked .apps_sidebar. */
+  .platform td.apps_sidebar      { width:270px; min-width:270px; padding-inline-end:32px; }
+  .apps_sidebar_label            { display:block; margin:0 0 6px; padding:0; font:bold 12px/1.4 Arial, Helvetica, sans-serif; letter-spacing:normal; color:#444; border:0; }
+  .apps_sidebar_group            { margin-bottom:20px; }
 
-  .cat_item_selected {
-    background:#406790;
-    color:white;
-  }
+  .apps_search_row               { display:flex; gap:6px; align-items:stretch; }
+  .apps_sidebar .apps_search_row input[type=search] {
+                                   flex:1; min-width:0; box-sizing:border-box; height:30px; margin:0;
+                                   padding:0 8px; font-size:13px; border:1px solid #C5CBD3; border-radius:2px;
+                                   -webkit-appearance:none; appearance:none; }
+  .apps_sidebar .apps_search_row .button { height:30px; }
+  .apps_search_clear             { display:inline-block; margin-top:6px; font-size:12px; }
 
-  .cat_item_selected a {
-    color:white;
-  }
+  .apps_categories               { border:1px solid #E1E5EB; border-radius:3px; background:#fff; overflow:hidden; }
+  /* The empty message starts where the category list does: the search label and row, the gap
+     after them, and the Categories label above the list (17+6 + 30 + 20 + 17+6). */
+  .apps_empty                    { margin-top:96px; padding:7px 0; font-size:13px; line-height:17px; color:#666; text-align:start; }
+  .apps_empty_search             { margin-top:23px; padding:6px 0; line-height:18px; }
 
-  .sub_cat_item {
-    padding-left:30px;
-    padding-top:5px;
-    padding-bottom:5px;
-    font-size:12px;
-		background: #F4F4F4;
-  }
-
-  .sub_cat_item_selected {
-    background:#406790;
-    color:white;
-  }
-
-  .sub_cat_item_selected a {
-    color:white;
-  }
+  .cat_item, .sub_cat_item       { border-inline-start:3px solid transparent; font-size:13px; }
+  .cat_item + .cat_item,
+  .sub_cat_item + .cat_item      { border-top:1px solid #EEF0F3; }
+  .cat_item a, .sub_cat_item a   { display:block; padding:7px 10px; color:#3B5998; text-decoration:none; }
+  .sub_cat_item a                { padding-inline-start:24px; font-size:12px; }
+  .cat_item a:hover,
+  .sub_cat_item a:hover          { background:#F6F8FB; text-decoration:none; }
+  .cat_item_selected,
+  .sub_cat_item_selected         { border-inline-start-color:#4A77A8; background:#EEF3F9; }
+  .cat_item_selected a,
+  .sub_cat_item_selected a       { color:#2E4F73; font-weight:bold; }
+  .cat_item_selected a:hover,
+  .sub_cat_item_selected a:hover { background:#EEF3F9; }
 
 	td {
 		vertical-align:top;
@@ -83,40 +90,55 @@
   <div class="inner">
 		<table style="width:100%">
 			<tr>
-				<td style="width:220px;">
+				<td class="apps_sidebar">
 <%# `<%` throws away what form_tag's block captures, so the search box was built and discarded
     and the directory had no search field at all. %>
-					<%= form_tag({action: :index}, method: :get) do %>
-					 <%=text_field_tag(:search, params[:search], style: "width:195px", label: "Search Apps")%>
-					<% end %>
-					<div style="border: 1px dotted #ccc; padding-top:10px; margin-top:10px; margin-bottom:15px; background: #f9f8f7; vertical-align:top; width:200px;">
+					<div class="apps_sidebar_group">
+					  <%= form_tag({action: :index}, method: :get, role: "search") do %>
+					    <%= label_tag(:search, tr("Search applications"), class: "apps_sidebar_label") %>
+					    <div class="apps_search_row">
+					      <%= search_field_tag(:search, params[:search], placeholder: trl("Search by name")) %>
+					      <%= submit_tag(trl("Search"), name: nil, class: "button super blue medium") %>
+					    </div>
+					  <% end %>
+					  <% if params[:search].present? %>
+					    <%= link_to(tr("Clear search"), {action: :index}, class: "apps_search_clear") %>
+					  <% end %>
+					</div>
+
+					<div class="apps_sidebar_group">
+					  <h2 class="apps_sidebar_label" id="apps_categories_title"><%= tr("Categories") %></h2>
+					  <nav class="apps_categories" aria-labelledby="apps_categories_title">
 	          <% @categories.each do |cat| %>
-	            <% if cat == @category %>
-	                <div class="cat_item cat_item_selected">
-	            <% else %>
-	                <div class="cat_item">
-	            <% end %>
-	              <%=link_to(cat.name, {cat_id: cat.id}) %>
+	            <div class="cat_item<%= ' cat_item_selected' if cat == @category %>">
+	              <%=link_to(cat.name, {cat_id: cat.id}, {'aria-current': ('page' if cat == @category)}) %>
 	            </div>
 							<% if @category and (cat == @category or cat.children.include?(@category)) %>
 								<% cat.children.each do |sub_cat| %>
-		              <% if sub_cat == @category %>
-		                  <div class="sub_cat_item sub_cat_item_selected">
-		              <% else %>
-		                  <div class="sub_cat_item">
-		              <% end %>
-		                <%=link_to(sub_cat.name, {cat_id: sub_cat.id}) %>
+		              <div class="sub_cat_item<%= ' sub_cat_item_selected' if sub_cat == @category %>">
+		                <%=link_to(sub_cat.name, {cat_id: sub_cat.id}, {'aria-current': ('page' if sub_cat == @category)}) %>
 		              </div>
 								<% end %>
               <% end %>
 	          <% end %>
+					  </nav>
 					</div>
 				</td>
 				<td>
 					  <% if @apps.empty? and @featured_apps.empty? and @search_apps.empty? %>
-						  <div style="padding:10px;text-align:center;font-size:14px;">
-						  	<%=tr("There are no applications in this category.")%>
-						  </div>
+						  <%# Level with the category list (or the search box, for a search), so it reads as the
+						      answer to what's selected there. %>
+						  <% if params[:search].present? %>
+						    <div class="apps_empty apps_empty_search">
+						      <%# h(): tr8n puts token values into the sentence as they are, so the search had to be escaped
+						          first or it would run as markup. %>
+						      <%=tr("No applications match \"{query}\".", "", query: h(params[:search]))%>
+						    </div>
+						  <% else %>
+						    <div class="apps_empty">
+						      <%=tr("There are no applications in this category.")%>
+						    </div>
+						  <% end %>
 						<% end %>
 
             <% if Platform::Config.featured_apps_enabled?%>
