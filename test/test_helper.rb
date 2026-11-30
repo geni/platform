@@ -155,16 +155,9 @@ require "rails/test_help"
 
 # Test-only routes.
 #
-# config/routes.rb routes a dozen actions; the engine has twenty-six controllers.  The Rails 2
-# `map.connect "/platform/#{ctrl}/:action"` lines that used to reach the rest are still sitting
-# commented out at the bottom of that file, so most of these actions are currently unreachable in
-# a host application too -- but ActionController::TestCase needs a route to generate a URL for
-# the action under test, and a controller with no route is exactly the controller whose Rails 8
-# breakage nobody has noticed.  Tests are where that gets found.
-#
-# Drawn here rather than in config/routes.rb on purpose: publishing admin endpoints is a decision
-# about the gem's surface, not about its test suite, and nothing here should change what a host
-# application exposes.
+# config/routes.rb routes every engine page, so the tests go through the real routes and a page
+# with no route fails here.  The API is the exception: the host application routes it (geni's
+# add_api_routes), so ActionController::TestCase needs a route drawn for it here.
 #
 # `disable_clear_and_finalize` makes #draw append instead of replacing, so config/routes.rb's own
 # routes survive -- and because these come last, none of them can shadow a real route.  URL
@@ -176,37 +169,7 @@ require "rails/test_help"
 # very routes it had just loaded.
 module Platform
   TEST_ONLY_ROUTES = {
-    'admin/apps'            => %w[view tokens users scopes lb_scope delete_scope ratings block
-                                  unblock approve reject set_permission remove_permission lb_edit
-                                  update],
-    'admin/categories'      => %w[index tree items lb_update_category update_category
-                                  lb_update_application_category update_application_category
-                                  delete_category assign_category category_assigner
-                                  category_assigner_tree update_featured_flag],
-    'admin/clientsdk'       => %w[index],
-    'admin/developers'      => %w[index view lb_edit update],
-    'admin/forum'           => %w[index messages],
-    'admin/metrics'         => %w[index usage application_log rollup_log],
-    'api/apps'              => %w[index],
-    'apps'                  => %w[paginate_module],
-    'developer/api_explorer'=> %w[index history options oauth_lander],
-    'developer/apps'        => %w[create_version version reset_secret submit lb_scopes],
-    'developer/blog'        => %w[index],
-    'developer/dashboard'   => %w[settings update_section],
-    'developer/forum'       => %w[index topic delete_topic delete_message],
-    # rate_limits, scopes, terms, widget_doc and widget_tree have no method on the controller:
-    # they are templates with no action, which Rails renders anyway.  They are routed here
-    # because _navigation links to them, so without a route every help page fails to render.
-    'developer/help'        => %w[index reference branding oauth_intro oauth_server_side
-                                  oauth_client_side oauth_trusted_client oauth_app_login
-                                  oauth_desktop oauth_mobile oauth_extensions sdk_js sdk_ios api
-                                  rate_limits scopes terms widget_doc widget_tree],
-    'developer/info'        => %w[index update_section],
-    'developer/registration'=> %w[index proceed],
-    'developer/resources'   => %w[index],
-    'forum'                 => %w[new_message delete_topic delete_message],
-    'oauth'                 => %w[auth_success auth_failed deauthorize logout revoke status token xd],
-    'ratings'               => %w[submit_app_rating delete_app_rating],
+    'api/apps' => %w[index],
   }.freeze
 end
 

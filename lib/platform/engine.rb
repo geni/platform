@@ -35,6 +35,27 @@ module Platform
       end
     end
 
+    # Whether the host application has a route of its own for this request -- one other than the
+    # line that mounts this engine.  The engine's catch-all (the last route in config/routes.rb)
+    # only answers when it doesn't: otherwise a host route declared after
+    # `mount Platform::Engine => '/platform'` for a path under /platform would never be reached,
+    # because the engine would take every request under the mount point.
+    def self.host_route_for?(request)
+      return false unless defined?(Rails) && Rails.application
+
+      # The engine sees the path with its mount point moved into script_name; the host's routes
+      # are matched against the whole path.
+      env = request.env.merge('SCRIPT_NAME' => '', 'PATH_INFO' => "#{request.script_name}#{request.path_info}")
+      host_request = ActionDispatch::Request.new(env)
+
+      Rails.application.routes.router.recognize(host_request) do |route, _params|
+        app = route.app.respond_to?(:app) ? route.app.app : route.app
+        next if app == self
+        return true
+      end
+      false
+    end
+
     #
     # initializer blocks are excecuted during boot (order can vary)
     #
