@@ -123,7 +123,7 @@ module Platform
 
     # request.headers first, falling back to the raw env key.  The gem reads the header both ways
     # in different places (Platform::Api::BaseController uses request.headers["Authorization"]),
-    # and on Rails 2.3 request.headers is a thin wrapper that does not always normalise the way
+    # and on Rails 2.3 request.headers is a thin wrapper that does not always normalize the way
     # later versions do.
     def basic_authorization_header
       header = request.headers['Authorization'] if request.respond_to?(:headers)

@@ -53,7 +53,7 @@ class Platform::Oauth::DeviceCode < Platform::Oauth::OauthToken
     client_token
   end
 
-  # What the human types.  Stored and compared in its normalised form; #user_code_for_display
+  # What the human types.  Stored and compared in its normalized form; #user_code_for_display
   # adds the hyphen back.
   def user_code
     secret
@@ -67,7 +67,7 @@ class Platform::Oauth::DeviceCode < Platform::Oauth::OauthToken
     self.secret = self.class.unique_user_code
   end
 
-  # Normalise before storing or comparing: the code is displayed as WDJB-MJHT but a user may type
+  # Normalize before storing or comparing: the code is displayed as WDJB-MJHT but a user may type
   # it lowercase, without the hyphen, or with spaces, and all of those mean the same code.
   def self.normalize_user_code(candidate)
     candidate.to_s.upcase.gsub(/[^A-Z0-9]/, '')

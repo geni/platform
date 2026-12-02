@@ -83,7 +83,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
     assert first_issued.valid_token?, 'the first caller should not have been revoked by the retry'
   end
 
-  # Outside the window the strict behaviour stands: two holders, and the family goes.
+  # Outside the window the strict behavior stands: two holders, and the family goes.
   test 'a second refresh outside the grace period revokes the family' do
     refresh   = app.create_refresh_token(user)
     presented = refresh.client_token

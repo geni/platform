@@ -26,7 +26,7 @@ module Platform
       # Everything a user might plausibly type for the same code.
       ['WDJB-MJHT', 'wdjb-mjht', 'WDJBMJHT', 'wdjbmjht', ' WDJB MJHT ', 'wdjb mjht'].each do |typed|
         assert_equal 'WDJBMJHT', Platform::Oauth::DeviceCode.normalize_user_code(typed),
-                     "#{typed.inspect} should normalise to the same code"
+                     "#{typed.inspect} should normalize to the same code"
       end
     end
 
