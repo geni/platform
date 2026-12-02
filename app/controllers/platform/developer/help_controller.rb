@@ -42,11 +42,29 @@ class Platform::Developer::HelpController < Platform::Developer::BaseController
   end
   
   def oauth_intro
-    
+
+  end
+
+  # scopes, rate_limits and terms had templates and navigation links but no action methods.
+  #
+  # Rails 2.3 renders a template whose action is missing, so all three worked and nothing pointed
+  # at the omission.  That behavior was removed in Rails 3, which means these are three links in
+  # the help navigation that raise UnknownAction on the newer branches of this gem.  They are also
+  # the only pages the render test could not reach, since it derives its list from this class.
+  def scopes
+
+  end
+
+  def rate_limits
+
+  end
+
+  def terms
+
   end
 
   def oauth_server_side
-    
+
   end
 
   def oauth_client_side
