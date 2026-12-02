@@ -171,7 +171,7 @@ class Platform::Application < ActiveRecord::Base
   # The scopes #granted_scope narrows a request against.
   #
   # Empty means "no registration on file", and #granted_scope then hands the request back
-  # untouched -- the behaviour that has always been in place -- while the caller logs that it
+  # untouched -- the behavior that has always been in place -- while the caller logs that it
   # could not narrow.
   #
   # Two things it must not be, both of which were live hazards while scopes and capability flags
@@ -184,7 +184,7 @@ class Platform::Application < ActiveRecord::Base
   # in a different column entirely, so this cannot happen by accident any more.
   #
   # Not hardcoded to ['basic'] either, tempting as that looks while 'basic' is the only scope the
-  # authorize endpoint issues.  Geni's ApiController#validate_access_token_scope also honours
+  # authorize endpoint issues.  Geni's ApiController#validate_access_token_scope also honors
   # action-level scopes ("temporary - action level scopes for MyHeritage"), so a token may
   # legitimately carry a scope naming an API action.  Intersecting that against ['basic'] gives
   # '', and a blank scope reads as *unrestricted* while :scope is staged -- widening those tokens
@@ -690,7 +690,7 @@ class Platform::Application < ActiveRecord::Base
   # flags that Geni reads (prevent_clickjacking, Api::SendgridController's
   # requires_application_permission, LoggedException) and were missing, so the only way to grant
   # them was a console.  Geni had worked around that by adding rows to platform_permissions, which
-  # it then unioned into this list -- which is how a scope catalogue came to hold capability
+  # it then unioned into this list -- which is how a scope catalog came to hold capability
   # flags.  Naming them here is the fix; that union is gone.
   def self.permissions
     [:no_rate_limit, :grant_type_password, :unlimited_models, :add_without_premium, :trusted,

@@ -56,7 +56,7 @@ module Platform::Helper
   end
 
   # The width of every value #token_digest produces.  Named because
-  # Platform::Oauth::OauthToken.find_by_presented_token has to be able to recognise a digest
+  # Platform::Oauth::OauthToken.find_by_presented_token has to be able to recognize a digest
   # presented as though it were a token, and a magic 43 in that check would not survive anyone
   # changing the hash here.
   TOKEN_DIGEST_LENGTH = token_digest('').length

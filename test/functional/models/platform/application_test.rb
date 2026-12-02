@@ -42,7 +42,7 @@ module Platform
     # These three were readable by has_permission? but were missing from the grantable list, so
     # the only way to set them was a console -- which is why Geni had been adding rows to
     # platform_permissions to make them appear in the admin screen, putting capability flags in
-    # what the gem meant as a scope catalogue.
+    # what the gem meant as a scope catalog.
     test 'the grantable capability flags include the ones Geni actually reads' do
       [:allow_iframe, :sendgrid_callback, :skip_exception_logging].each do |flag|
         assert Platform::Application.permissions.include?(flag),
@@ -149,7 +149,7 @@ module Platform
     end
 
     ##########################################################################
-    #### The catalogue
+    #### The catalog
     ##########################################################################
 
     # The OAUTH_WOULD_REJECT census line must not fire while the scope system is off, because the

@@ -23,7 +23,7 @@
 
     // The opener is the API Explorer page, same origin as this one.  If this window was opened
     // by a page on another origin, reading window.opener.updateAccessToken throws instead of
-    // handing the token over -- which is the behaviour we want, so it is caught and ignored
+    // handing the token over -- which is the behavior we want, so it is caught and ignored
     // rather than prevented.
     try {
       if (token && window.opener && window.opener.updateAccessToken) {

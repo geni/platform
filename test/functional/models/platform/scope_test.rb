@@ -23,10 +23,10 @@ module Platform
     # ships a flat list of bare keywords, Geni ships groups with a nested "scopes" hash.  The old
     # seeder handled neither -- it passed each top-level value straight to update_attributes, so
     # against the flat file it called update_attributes(nil) and against the nested one it tried
-    # to create a scope named after the *group*.  That is why production never had this catalogue
+    # to create a scope named after the *group*.  That is why production never had this catalog
     # in it, only the two rows somebody added by hand.
     test 'seeding accepts the flat shape the gem ships' do
-      with_catalogue('user_basic' => nil, 'family_basic' => nil) do
+      with_catalog('user_basic' => nil, 'family_basic' => nil) do
         Platform::Config.init_default_scopes
       end
 
@@ -35,7 +35,7 @@ module Platform
     end
 
     test 'seeding accepts the nested shape Geni ships, and assigns only real columns' do
-      catalogue = {
+      catalog = {
         'user_scopes' => {
           'headline'    => 'My Profile Information',
           'description' => 'Profile of the currently logged in user',
@@ -51,7 +51,7 @@ module Platform
         },
       }
 
-      with_catalogue(catalogue) { Platform::Config.init_default_scopes }
+      with_catalog(catalog) { Platform::Config.init_default_scopes }
 
       scope = Platform::Scope.find_by_keyword('user_email')
       assert_not_nil scope, 'the scope under the group should have been created'
@@ -63,7 +63,7 @@ module Platform
     end
 
     test 'seeding is idempotent and does not violate the NOT NULL description' do
-      with_catalogue('tree_basic' => nil) do
+      with_catalog('tree_basic' => nil) do
         Platform::Config.init_default_scopes
         Platform::Config.init_default_scopes
       end
@@ -80,7 +80,7 @@ private
       Platform::Scope.find(:all).select { |s| s.keyword.to_s == keyword }.size
     end
 
-    def with_catalogue(hash)
+    def with_catalog(hash)
       original = Platform::Config.instance_variable_get(:@default_scopes)
       Platform::Config.instance_variable_set(:@default_scopes, hash)
       yield
