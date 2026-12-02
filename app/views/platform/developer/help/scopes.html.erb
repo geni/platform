@@ -1,73 +1,102 @@
 <%= render :partial => "header" %>
 
 <style>
-  table.documentation_table img { max-width:150px; }
-  td  { padding:10px; }
+  table.documentation_table td.scope_icon { width:20px; }
+  table.documentation_table td.scope_icon img { width:16px; height:16px; vertical-align:middle; }
+  table.documentation_table td.scope_keyword { width:150px; font-family:monospace; vertical-align:top; }
 </style>
 
 <div class="documentation_section_title">
-  <%= tr("Permissions") %>
+  <%= tr("Scopes") %>
 </div>
 
 <div class="documentation_section">
+<% if platform_scopes_defined? %>
   <p>
-		<%= tr("This section discusses the various scopes that your app can request from the user.") %>
-		<%= tr("These scopes allow your application to read and/or write certain information on the user's behalf.") %>
+    <%=tr("A scope is a named slice of a member's account that your application can ask for. Scopes are how a member sees what they are agreeing to: the names and descriptions below are the ones shown on the authorization screen, so the list is worth reading before you choose what to request.")%>
+  </p>
+  <p>
+    <%=tr("Ask for the narrowest set that does the job. A member who is shown a short, obviously relevant list is far more likely to press Allow than one shown everything your application could conceivably use.")%>
   </p>
 
-  <h2><%=tr("Access Tokens")%></h2>
-
+  <h2><%=tr("Available scopes")%></h2>
+  <%# Resolved once: #icon is a belongs_to, so asking per row would be a query per row.  The column
+      appears only when at least one scope has an icon, because Scope#icon_url falls back to the
+      default *application* icon, and a table of identical generic app icons reads as a rendering
+      fault rather than as an absence. %>
+  <% scope_icons = platform_developer_scopes.any? { |scope| scope.icon } %>
   <p>
-  	<table class="documentation_table">
-  		<tr>
-  			<th style="width:200px;"><%=tr("Category")%></th>
-				<th style="width:350px;"><%=tr("Description")%></th>
-				<th><%=tr("Limits")%></th>
-  		</tr>
-			<tr>
-				<td>
-					<%=tr("Public or Cookie-based Calls")%>
-				</td>
-				<td>
-					<%=tr("Applications that use public API without providing an access token or cookie-based authentication.")%>
-				</td>
-				<td>
-					<%=tr("{num||request} per {count||second}", "Application rate limit", :num => 5, :count => 10)%>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<%=tr("Calls with Application Tokens")%>
-				</td>
-				<td>
-					<%=tr("Applications that make calls to Geni API using application token, which were authorized on behalf of the applications using app key and secret.")%>
-				</td>
-				<td>
-					<%=tr("{num||request} per {count||second}", "Application rate limit", :num => 40, :count => 10)%>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<%=tr("Calls with User Access Tokens")%>
-				</td>
-				<td>
-					<%=tr("Applications that make calls to Geni API by providing application token, which was authorized on behalf of the applications using app key and secret.")%>
-				</td>
-				<td>
-					<%=tr("{num||request} per {count||second}", "Application rate limit", :num => 40, :count => 10)%>
-				</td>
-			</tr>
-  	</table>
-  </p>	
-
+    <table class="documentation_table">
+      <tr>
+        <% if scope_icons %>
+          <th style="width:20px;">&nbsp;</th>
+        <% end %>
+        <th style="width:150px;"><%=tr("Keyword")%></th>
+        <th><%=tr("Description")%></th>
+      </tr>
+      <% platform_developer_scopes.each do |scope| %>
+        <tr>
+          <% if scope_icons %>
+            <td class="scope_icon">
+              <%=image_tag(scope.icon_url) if scope.icon%>
+            </td>
+          <% end %>
+          <td class="scope_keyword">
+            <%=scope.keyword%>
+          </td>
+          <td>
+            <% unless scope.headline.blank? %>
+              <strong><%=h(scope.headline)%></strong><br>
+            <% end %>
+            <%=h(scope.description)%>
+          </td>
+        </tr>
+      <% end %>
+    </table>
+  </p>
   <p>
-		<%= tr("Rate limits are subject to change without notice.") %>
+    <%=tr("This list is specific to {site_title} and can grow. Read it from this page rather than hardcoding it, and do not assume a keyword you saw elsewhere exists here.", "", :site_title => Platform::Config.site_title)%>
   </p>
 
-	<p>
-		
-	</p>
-	
+  <h2><%=tr("Requesting a scope")%></h2>
+  <p>
+    <%=tr("There are two steps, and missing the first is the usual reason a scope request appears to be ignored.")%>
+  </p>
+  <ul class="requirements_list">
+    <li>
+      <%=tr("[bold: Register the scopes your application needs] in its settings. This is the list of what your application is permitted to ask for at all.")%>
+      <%=tr("[link: Manage your applications].", "", :link => lambda {|text| link_to(text, '/platform/developer/apps', {:target => '_blank'}) })%>
+    </li>
+    <li>
+      <%=tr("[bold: Name them on the authorization request], as a comma delimited list in the [bold: scope] parameter. Omit it and the token is issued with the default scope, {default} -- a value the API always recognizes, whether or not it appears in the list above.", "", :default => "basic")%>
+    </li>
+  </ul>
+  <h3><%=tr("Example")%></h3>
+  <div class="code_snippet">
+    https://<%=Platform::Config.site_base_url %>/platform/oauth/authorize?client_id=<span class="code_snippet_value">YOUR_APP_KEY</span>&redirect_uri=<span class="code_snippet_value">YOUR_URL</span>&response_type=code<%=platform_documentation_scope_example_tag%>
+  </div>
+
+  <h2><%=tr("What you actually get")%></h2>
+  <p>
+    <%=tr("The scope on the token is the overlap between what you asked for and what your application is registered for. Anything you ask for outside that registration is [bold: dropped quietly] -- there is no error, and the rest of the request succeeds -- so a scope you forgot to register looks exactly like a scope that was refused.")%>
+  </p>
+  <p>
+    <%=tr("Because of that, treat the [bold: scope] field in the token response as the authoritative answer and read it rather than assuming you were granted what you requested. The narrowing happens before the authorization code is created, so the approval screen already shows the member what will really be granted.")%>
+  </p>
+  <p>
+    <%=tr("See [link: the server side flow] for where scope sits in a full authorization request and response.", "", :link => [url_for(:action => :oauth_server_side, :version => @version)])%>
+  </p>
+<% else %>
+  <p>
+    <%=tr("The {site_title} API does not currently define any scopes. An access token carries whatever access its member authorized your application for, and there is no narrower slice of that to ask for.", "", :site_title => Platform::Config.site_title)%>
+  </p>
+  <p>
+    <%=tr("The [bold: scope] parameter is still accepted everywhere it is documented, so a request that sends one will not fail. It simply has nothing to select from. The scope actually granted comes back with the token, so read that field rather than assuming -- it is the one thing that will tell you when this page has something on it.")%>
+  </p>
+  <p>
+    <%=tr("See [link: the server side flow] for a full authorization request and response.", "", :link => [url_for(:action => :oauth_server_side, :version => @version)])%>
+  </p>
+<% end %>
 </div>
 
 <%= render :partial => "footer" %>
