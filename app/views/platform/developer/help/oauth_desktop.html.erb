@@ -191,7 +191,7 @@
     </div>
 
     <h2><%=tr("Security requirements")%></h2>
-    <ul>
+    <ul class="requirements_list">
       <li>
         <%=tr("[bold: Do not ship a client_secret in a desktop application.] Anything distributed to users can be read by them, so a secret inside it authenticates nothing. Check [bold: Client Type: this application cannot keep a secret] in your application settings: a public client is not asked for its client_secret, and must use PKCE instead on every authorization.")%>
       </li>
