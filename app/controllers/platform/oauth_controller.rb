@@ -241,7 +241,7 @@ class Platform::OauthController < Platform::BaseController
     unless request.post?
       Platform::Logger.info(
         "OAUTH_TOKEN_REQUEST_NOT_POST app=#{client_application.try(:id)} grant=#{grant_type} " \
-        "method=#{request.method.to_s.upcase} - credentials are travelling in the URL"
+        "method=#{request.method.to_s.upcase} - credentials are traveling in the URL"
       )
     end
 
@@ -418,7 +418,7 @@ private
   #
   # Every requirement here is new -- these two endpoints took a bare token and nothing else -- so
   # all of it is staged behind :revocation_auth.  With the switch off a caller that sends no
-  # credentials still gets the old behaviour, including the unscoped token lookup in
+  # credentials still gets the old behavior, including the unscoped token lookup in
   # #presented_token_for_client, and the log says what would have happened.
   def revocation_request_rejected?
     if presented_client_id.blank?
@@ -497,7 +497,7 @@ private
   # The requested scope used to be stored on the token and echoed back untouched, so a client
   # received whatever it asked for.  Narrowing needs something to narrow against, and
   # #registered_scopes is empty for every application -- so with no registration on file this
-  # passes the request through, which is the existing behaviour.  See
+  # passes the request through, which is the existing behavior.  See
   # Platform::Application#registered_scopes for why it is empty rather than derived from the
   # permission keywords that do exist.
   def authorized_scope
@@ -508,7 +508,7 @@ private
         if client_application.scope_registration_known?
           client_application.granted_scope(requested)
         elsif !Platform::Config.enable_scopes?
-          # The scope system is switched off, so there is no catalogue to register against and
+          # The scope system is switched off, so there is no catalog to register against and
           # nothing to narrow with.  Deliberately not logged: OAUTH_WOULD_REJECT exists to name
           # the applications that break when a check is turned on, and while enable_scopes? is
           # false this condition is true of *every* application on *every* authorize -- which is
@@ -516,7 +516,7 @@ private
           # is a system-wide switch.
           #
           # It also makes Registry.oauth.enforce.scope inert until the scope system exists, which
-          # is the safe way round: flipping it while there is no catalogue would narrow every
+          # is the safe way round: flipping it while there is no catalog would narrow every
           # token to 'basic', precisely *because* nothing is registered.
           requested
         elsif oauth_violation!(:scope, "cannot narrow scope=#{requested.inspect} - application has no registered scopes")
