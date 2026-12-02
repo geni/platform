@@ -27,7 +27,8 @@ set -e
 #      Bundler could not find compatible versions for gem "bundler":
 #        rails (= 3.0.20) was resolved to 3.0.20, which depends on bundler (~> 1.0)
 #
-#    which is why rails-3.2.x pins `bundle _1.17.3_` by hand.  Only bundler itself knows whether
+#    which is why the Rails 3 branches needed an old bundler pinned by hand before this loop
+#    existed.  Only bundler itself knows whether
 #    it can resolve a given Gemfile, so the honest test is to try.
 #
 # Newest first, so a branch that can use a modern bundler does, and an old one falls back without
