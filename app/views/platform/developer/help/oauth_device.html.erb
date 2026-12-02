@@ -11,7 +11,7 @@
         <%=tr("The shape of it: your application asks us for a pair of codes, shows one of them to the user, and polls us while the user opens a browser -- on whatever device is convenient, often a phone -- types that code, reads which application is asking, and approves. Your poll turns into an access token the moment they do.")%>
     </p>
     <p>
-        <%=tr("No redirect_uri is sent at any point in this flow, which is the reason it works where the other flows do not. There is also no client_secret: an application that runs on the user's own machine cannot keep one, so it should be registered as a public client. What stands in for the secret here is that the user has to approve the request in a browser, on a page that names your application.")%>
+        <%=tr("No redirect_uri is sent at any point in this flow, which is the reason it works where the other flows do not. There is also no client_secret: an application that runs on the user's own machine cannot keep one, so it should be declared a public client -- this is configured as [bold: Client Type] in your application settings. Instead of a client secret, the user must approve the request in a browser, on a page that names your application.")%>
     </p>
 
     <h2><%=tr("Step 1: Request a device code")%></h2>
@@ -52,7 +52,7 @@
                     client_secret
                 </td>
                 <td>
-                    <%=tr("Only if your application is registered as a confidential client. A device-grant client is normally a public client and sends no secret -- see the security requirements below.")%>
+                    <%=tr("Only if your application is a confidential client -- that is, you left [bold: Client Type] unchecked. A device-grant client is normally a public client and sends no secret; see the security requirements below.")%>
                 </td>
                 <td>
                     false
@@ -233,7 +233,7 @@
                     client_secret
                 </td>
                 <td>
-                    <%=tr("Only if your application is registered as a confidential client.")%>
+                    <%=tr("Only if your application is a confidential client -- that is, you left [bold: Client Type] unchecked.")%>
                 </td>
                 <td>
                     false
@@ -405,7 +405,7 @@
                     401
                 </td>
                 <td>
-                    <%=tr("Only reachable if your application is registered as a confidential client: the client_secret was missing or did not match. Stop polling and fix your credentials. A public client never sees this.")%>
+                    <%=tr("Only reachable if your application is a confidential client: the client_secret was missing or did not match. Stop polling and fix your credentials. A public client never sees this.")%>
                 </td>
             </tr>
         </table>
@@ -420,10 +420,11 @@
     <h2><%=tr("Security requirements")%></h2>
     <ul>
       <li>
-        <%=tr("[bold: Do not ship a client_secret.] This flow exists for applications that run on the user's machine, and anything distributed to users can be read by them, so a secret inside it authenticates nothing. Ask us to register your application as a public client; it is then exempt from client_secret on both calls above.")%>
+        <%=tr("[bold: Do not ship a client_secret.] This flow exists for applications that run on the user's machine, and anything distributed to users can be read by them, so a secret inside it authenticates nothing. Check [bold: Client Type: this application cannot keep a secret] in your application settings; a public client is exempt from client_secret on both calls above. You declare this yourself.")%>
       </li>
       <li>
         <%=tr("[bold: There is no PKCE on this grant.] PKCE binds an authorization code to whoever asked for it through a code_challenge sent on the authorize request, and this flow has no authorize request to carry one. Do not send code_challenge or code_verifier here; the approval screen is what binds the grant instead.")%>
+        <%=tr("Declaring your application a public client does require PKCE, but that requirement is on the authorization code flow, which has an authorize request to carry a challenge. It does not reach this grant, so a device-only client has nothing extra to implement.")%>
       </li>
       <li>
         <%=tr("[bold: Treat the device_code as a credential.] It is what redeems the user's approval. Never display it, log it, or put it in a URL -- show the user_code instead, which is the one meant to be read.")%>

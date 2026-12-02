@@ -188,6 +188,49 @@ class Platform::OauthControllerTest < ActionController::TestCase
   end
 
   ##########################################################################
+  #### PKCE for an application that declared itself a public client
+  ####
+  #### Declaring public buys an exemption from client_secret, and PKCE is what pays for it.  The
+  #### "public client sent no code_challenge" case normally goes through #oauth_violation!, which
+  #### only logs while Registry.oauth.enforce.pkce is off -- so without :pkce_required a
+  #### self-declared public client would present neither credential.
+  ##########################################################################
+
+  test 'a self-declared public client cannot exchange a code issued without a challenge' do
+    assert !Platform::Config.oauth_enforce?(:pkce),
+           'this test is only meaningful while the pkce switch is off'
+
+    app.public_client
+    app.pkce_required
+    app.save!
+
+    token = app.create_request_token(user, callback_url)
+
+    get :request_token, :grant_type => 'authorization_code', :client_id => app.key,
+                        :code => token.client_token, :redirect_uri => callback_url
+
+    assert_response :bad_request
+    result = JSON.parse(@response.body)
+    assert_equal 'invalid_request', result['error']
+    assert_match 'code_challenge', result['error_description']
+  end
+
+  # The staging switch still governs an application an admin flagged public before client type
+  # was self-declared: it may be mid-integration, and breaking it is what the switch prevents.
+  test 'an admin-flagged public client without pkce_required is still only logged' do
+    app.public_client
+    app.save!
+
+    token = app.create_request_token(user, callback_url)
+
+    get :request_token, :grant_type => 'authorization_code', :client_id => app.key,
+                        :code => token.client_token, :redirect_uri => callback_url
+
+    assert_response :success
+    assert JSON.parse(@response.body)['access_token'].present?
+  end
+
+  ##########################################################################
   #### The device authorization grant, RFC 8628
   ####
   #### The status codes are the point of most of these.  Section 3.5 hands its four polling
