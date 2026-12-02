@@ -45,7 +45,7 @@
         <td>
           <%=tr("A refresh token is valid for 90 days and is rotated every time you use it -- each exchange returns a new refresh token and invalidates the one you sent. Store the new one.")%>
           <%=tr("Presenting an already-exchanged refresh token long after the fact is treated as a sign that it leaked, and revokes every token your application holds for that user.")%>
-          <%=tr("There is a short grace period ({seconds} seconds) in which presenting it again is served as a retry instead, with a fresh pair of tokens, in order to support a client that lost our reply to a dropped connection or a killed process. Do not rely on the window: store what you are given and present it once.", "", :seconds => Platform::Config.oauth_refresh_token_grace_period)%>
+          <%=tr("There is a short grace period ({seconds} seconds) in which presenting it again is served as a retry instead, with a fresh pair of tokens, in order to support a client that lost our reply to a dropped connection or a killed process. Do not rely on the grace period; store what you are given and present it once.", "", :seconds => Platform::Config.oauth_refresh_token_grace_period)%>
         </td>
       </tr>
       <tr>
@@ -126,7 +126,7 @@
           <a href="http://tools.ietf.org/html/draft-ietf-oauth-v2-20#section-4.3"><%=tr("Resource Owner Password Credentials") %></a>
         </td>
         <td>
-          <%=tr("Use this flow only if your application has a trust relationship with the user and no other flow can work for your application.")%> <%=tr("For example, if you have a highly privileged desktop application and user wants to give your application explicit access to the user data.") %>
+          <%=tr("Use this flow only if your application has a trust relationship with the user and no other flow can work for your application.")%> <%=tr("For example, if you have a highly privileged desktop application and the user wants to give your application explicit access to the user data.") %>
 					<%=tr("This flow is not enabled by default.") %> <%=tr("If you want to use this flow, please email us and after we review your application we will make a decision on granting you the flow access.")%>
         </td>
       </tr>
@@ -140,7 +140,6 @@
         <td>
           <%=tr("Use this flow if your application needs to retrieve public data or take adminstrative actions. ") %>
 					<%=tr("The calls will not be made on behalf of the user, but on behalf of the app itself. ") %>
-					<%=tr("Unlike public api calls without a token, this flow has a higher rate limit.")%>
         </td>
       </tr>
       <tr>
@@ -160,7 +159,7 @@
 
   <h2><%=tr("Authorization Request")%></h2>
 	<p>
-		<%=tr("Authorization process uses web interface that allows users to login to the site and authorize your application to have access to their data.")%>
+		<%=tr("The authorization process uses web interface that allows users to login to the site and authorize your application to have access to their data.")%>
 	</p>
   <h3><%=tr("Request URL") %></h3>
   <div class="code_snippet">
@@ -259,7 +258,7 @@
                   code_challenge
               </td>
               <td>
-                  <%=tr("[link: PKCE] challenge: the SHA-256 digest of a random code_verifier you generate per request, as unpadded url-safe base64.  Bound to the authorization code we issue, so that only a client holding the verifier can exchange it.  Required for applications registered as public clients, which cannot keep a client_secret -- desktop, mobile and in-browser apps.", "", :link => ["https://datatracker.ietf.org/doc/html/rfc7636"]) %>
+                  <%=tr("[link: PKCE] challenge: the SHA-256 digest of a random code_verifier you generate per request, as unpadded url-safe base64.  This will be bound to the authorization code we issue, so that only a client holding the verifier can exchange it.  Required for applications registered as public clients, which cannot keep a client_secret -- desktop, mobile and in-browser apps.", "", :link => ["https://datatracker.ietf.org/doc/html/rfc7636"]) %>
               </td>
               <td>
                   false

@@ -8,7 +8,7 @@
         <%=tr("It is the [link: OAuth 2.0 Device Authorization Grant], RFC 8628.", "", :link => ["https://datatracker.ietf.org/doc/html/rfc8628"])%>
     </p>
     <p>
-        <%=tr("The shape of it: your application asks us for a pair of codes, shows one of them to the user, and polls us while the user opens a browser -- on whatever device is convenient, often a phone -- types that code, reads which application is asking, and approves. Your poll turns into an access token the moment they do.")%>
+        <%=tr("How it works: your application requests a pair of codes, displays one of them to the user, and polls the API while the user opens a browser on whatever device is convenient.  Once they enter the code, the authorization request is approved and the polling receives the access token in response.")%>
     </p>
     <p>
         <%=tr("No redirect_uri is sent at any point in this flow, which is the reason it works where the other flows do not. There is also no client_secret: an application that runs on the user's own machine cannot keep one, so it should be declared a public client -- this is configured as [bold: Client Type] in your application settings. Instead of a client secret, the user must approve the request in a browser, on a page that names your application.")%>
@@ -161,7 +161,7 @@
         <%=tr("Show the user the verification_uri and the user_code, and tell them to open the one and type the other. They sign in if they are not already, confirm that they recognize your application, and press Allow.")%>
     </p>
     <p>
-        <%=tr("The user_code comes back formatted for reading aloud and typing -- {example} rather than {raw}. We normalize what the user submits, so lowercase, missing hyphens and stray spaces all match; but show it as we returned it, because that is the form that is easiest to transcribe correctly.", "", :example => "WDJB-MJHT", :raw => "WDJBMJHT")%>
+        <%=tr("The user_code is formatted for reading aloud and typing -- {example} rather than {raw}. The API normalizes what the user submits, so lowercase, missing hyphens and stray spaces all match; but your application should show it as we returned it, because that is the form that is easiest to transcribe correctly.", "", :example => "WDJB-MJHT", :raw => "WDJBMJHT")%>
     </p>
     <p>
         <%=tr("The code is drawn from an alphabet that leaves out the characters people confuse when copying between two screens: there is no O or 0 and no I, L or 1 in a user_code. If you render it in your own interface, use a font that keeps the remaining characters distinct.")%>
@@ -170,7 +170,7 @@
         <%=tr("The verification page limits how many codes one browser session may try ({attempts} by default) before it stops answering. That limit is what makes a code this short safe, so do not build anything that submits codes on the user's behalf.", "", :attempts => Platform::Config.oauth_device_code_attempts)%>
     </p>
     <p>
-        <%=tr("We deliberately do not return verification_uri_complete, the optional field in section 3.3.1 that embeds the code in the URL. A link or QR code carrying the code means the user never types it and never reads the page telling them what they are approving, which is the whole defense of this flow -- there is no redirect_uri for them to inspect and no client_secret in play. Please do not reconstruct one.")%>
+        <%=tr("To ensure that the user reads the page that tells them what they are approving, this API deliberately does not return verification_uri_complete, the optional field in section 3.3.1 that embeds the code in the URL. Please do not attempt to reconstruct one.")%>
     </p>
 
     <h2><%=tr("Step 3: Poll for the token")%></h2>
@@ -249,7 +249,7 @@
     </div>
     <h3><%=tr("Returned Fields")%></h3>
     <p>
-        <%=tr("Once the user has approved, the poll answers with a token, in the same shape as the other flows:")%>
+        <%=tr("Once the user has approved, the poll answers with a token, similar to the other flows:")%>
     </p>
     <p>
         <table class="documentation_table">
@@ -313,7 +313,7 @@
 
     <h3><%=tr("Polling errors")%></h3>
     <p>
-        <%=tr("Until the user acts, each poll answers with an error instead. These are the protocol rather than decoration -- handling the wrong one either spins your client forever or makes it give up on a request the user was about to approve -- so branch on the [bold: error] field in the JSON body:")%>
+        <%=tr("Until the user acts, each poll answers with an error that tells you what to do next. Handling the wrong one will either leave your client polling forever or make it abandon a request the user was about to approve. Branch on the [bold: error] field in the JSON body:")%>
     </p>
     <p>
         <%=tr("[bold: The polling errors are returned with HTTP 400], as RFC 8628 section 3.5 requires by deferring to RFC 6749 section 5.2. That includes authorization_pending, which is the answer you will see for most of a normal device authorization -- so do not treat a 400 from this endpoint as a failure in itself, and do not stop polling on the status code alone. Read the error field and decide from that.")%>
@@ -350,7 +350,7 @@
                     400
                 </td>
                 <td>
-                    <%=tr("You are polling too fast. Add five seconds to your interval and carry on. Handle this even though we do not currently return it -- it is part of the grant, and a client that treats it as fatal will break the day a rate limit is added.")%>
+                    <%=tr("You are polling too fast. Add five seconds to your interval and continue polling. Handle this even though we do not currently return it -- it is part of the grant, so you must not treat it as fatal.")%>
                 </td>
             </tr>
             <tr>
@@ -418,7 +418,7 @@
     </div>
 
     <h2><%=tr("Security requirements")%></h2>
-    <ul>
+    <ul class="requirements_list">
       <li>
         <%=tr("[bold: Do not ship a client_secret.] This flow exists for applications that run on the user's machine, and anything distributed to users can be read by them, so a secret inside it authenticates nothing. Check [bold: Client Type: this application cannot keep a secret] in your application settings; a public client is exempt from client_secret on both calls above. You declare this yourself.")%>
       </li>
