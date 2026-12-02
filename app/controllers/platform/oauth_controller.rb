@@ -1076,6 +1076,25 @@ private
     redirect_to(redirect_uri.to_s)
   end
 
+  # Token endpoint errors that answer 400, RFC 6749 section 5.2.
+  #
+  # The last four are RFC 8628 section 3.5's polling errors, and section 3.5 hands them to 6749
+  # section 5.2 for their status, so they are 400s like every other token endpoint error.  That
+  # reads oddly for authorization_pending -- an HTTP error is the *expected* answer for most of a
+  # device authorization, not a failure -- but it is what the RFC requires and what client
+  # libraries branch on.  They were falling through to the 200 below, which told a polling client
+  # its request had succeeded and left the error discoverable only by parsing the body.
+  #
+  # slow_down is listed although nothing emits it yet, so that adding a poll rate limit later
+  # cannot make it a 200 by omission.
+  BAD_REQUEST_ERRORS = [:unsupported_grant_type, :invalid_request, :invalid_token, :invalid_grant,
+                        :unsupported_response_type,
+                        :authorization_pending, :slow_down, :access_denied, :expired_token].freeze
+
+  # RFC 6749 section 5.2: invalid_client is a 401, and a client that authenticated with an
+  # Authorization header is told which scheme to retry with.
+  UNAUTHORIZED_ERRORS = [:unauthorized_application, :invalid_client].freeze
+
   # used by the request token process
   def render_response(response_params, opts = {})
     response_params = HashWithIndifferentAccess.new(response_params)
@@ -1091,13 +1110,12 @@ private
       render(:text => "#{params[:callback].strip}(#{response_params.to_json})")
     else
       opts[:status] ||= begin
-        if [:unsupported_grant_type, :invalid_request, :invalid_token, :invalid_grant,
-            :unsupported_response_type].include?(response_params[:error])
+        error = response_params[:error]
+
+        if BAD_REQUEST_ERRORS.include?(error)
           400
-        elsif [:unauthorized_application, :invalid_client].include?(response_params[:error])
-          # RFC 6749 section 5.2: invalid_client is a 401, and a client that authenticated with
-          # an Authorization header is told which scheme to retry with.
-          response.headers['WWW-Authenticate'] = 'Basic realm="oauth"' if response_params[:error] == :invalid_client
+        elsif UNAUTHORIZED_ERRORS.include?(error)
+          response.headers['WWW-Authenticate'] = 'Basic realm="oauth"' if error == :invalid_client
           401
         else
           200

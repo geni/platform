@@ -1,0 +1,439 @@
+<%= render :partial => "header" %>
+<div class="documentation_section_title">
+    <%= tr("Device Authorization Flow") %>
+</div>
+<div class="documentation_section">
+    <p>
+        <%=tr("Use this flow if your application cannot receive a redirect: a command line tool, a set-top box, a smart TV, a daemon -- anything with no browser of its own, or no way to be sent back to after an authorization.")%>
+        <%=tr("It is the [link: OAuth 2.0 Device Authorization Grant], RFC 8628.", "", :link => ["https://datatracker.ietf.org/doc/html/rfc8628"])%>
+    </p>
+    <p>
+        <%=tr("The shape of it: your application asks us for a pair of codes, shows one of them to the user, and polls us while the user opens a browser -- on whatever device is convenient, often a phone -- types that code, reads which application is asking, and approves. Your poll turns into an access token the moment they do.")%>
+    </p>
+    <p>
+        <%=tr("No redirect_uri is sent at any point in this flow, which is the reason it works where the other flows do not. There is also no client_secret: an application that runs on the user's own machine cannot keep one, so it should be registered as a public client. What stands in for the secret here is that the user has to approve the request in a browser, on a page that names your application.")%>
+    </p>
+
+    <h2><%=tr("Step 1: Request a device code")%></h2>
+    <p>
+        <%=tr("POST to the device authorization endpoint. This call is made by your application, not by a browser, and it must be a POST.")%>
+    </p>
+    <h3><%=tr("Oauth Endpoint")%></h3>
+    <div class="code_snippet">
+        https://<%=Platform::Config.site_base_url %>/platform/oauth/device_authorization
+    </div>
+    <h3><%=tr("Parameters")%></h3>
+    <p>
+        <table class="documentation_table">
+            <tr>
+                <th style="width:150px;">
+                    <%=tr("Name") %>
+                </th>
+                <th>
+                    <%=tr("Description") %>
+                </th>
+                <th style="width:150px;">
+                    <%=tr("Required") %>
+                </th>
+            </tr>
+            <tr>
+                <td>
+                    client_id
+                </td>
+                <td>
+                    <%=tr("Application key (or id) generated during the application registration.")%>
+                </td>
+                <td>
+                    true
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    client_secret
+                </td>
+                <td>
+                    <%=tr("Only if your application is registered as a confidential client. A device-grant client is normally a public client and sends no secret -- see the security requirements below.")%>
+                </td>
+                <td>
+                    false
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    scope
+                </td>
+                <td>
+                    <%=tr("A comma delimited list of permissions that the application needs.")%>
+                    <%=tr("By default the scope is set to a full data access.")%>
+                    <%=tr("The scope is narrowed to what your application is allowed to ask for before the code is created, so the approval screen shows the user what will actually be granted.")%>
+                </td>
+                <td>
+                    false
+                </td>
+            </tr>
+        </table>
+    </p>
+    <h3><%=tr("Example")%></h3>
+    <div class="code_snippet">
+        POST https://<%=Platform::Config.site_base_url %>/platform/oauth/device_authorization<br>
+        <br>
+        client_id=<span class="code_snippet_value">YOUR_APP_KEY</span>&scope=read_profile
+    </div>
+    <h3><%=tr("Returned Fields")%></h3>
+    <p>
+        <table class="documentation_table">
+            <tr>
+                <th style="width:150px;">
+                    <%=tr("Name") %>
+                </th>
+                <th style="width:150px;">
+                    <%=tr("Type") %>
+                </th>
+                <th>
+                    <%=tr("Description") %>
+                </th>
+            </tr>
+            <tr>
+                <td>
+                    device_code
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("What your application polls with. Keep it to yourself -- it is a credential, and it is never shown to the user.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    user_code
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("What you show the user to type. Display it exactly as returned, including the hyphen.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    verification_uri
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("The page you tell the user to open. Show the URL we return rather than one you have hardcoded.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    expires_in
+                </td>
+                <td>
+                    Number
+                </td>
+                <td>
+                    <%=tr("Seconds until both codes expire. Currently {seconds} seconds ({minutes} minutes). Stop polling when it runs out and start again from step 1.", "", :seconds => Platform::Config.oauth_device_code_lifetime, :minutes => (Platform::Config.oauth_device_code_lifetime / 60))%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    interval
+                </td>
+                <td>
+                    Number
+                </td>
+                <td>
+                    <%=tr("The minimum number of seconds to wait between polls. Currently {seconds}. This is a floor, not a promise -- see slow_down below.", "", :seconds => Platform::Config.oauth_device_poll_interval)%>
+                </td>
+            </tr>
+        </table>
+    </p>
+    <h3><%=tr("Example")%></h3>
+    <div class="code_snippet">
+        {"device_code":"GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS","user_code":"WDJB-MJHT",<br>
+        &nbsp;"verification_uri":"<%=Platform::Config.oauth_device_verification_uri%>","expires_in":<%=Platform::Config.oauth_device_code_lifetime%>,"interval":<%=Platform::Config.oauth_device_poll_interval%>}
+    </div>
+
+    <h2><%=tr("Step 2: Ask the user to approve")%></h2>
+    <p>
+        <%=tr("Show the user the verification_uri and the user_code, and tell them to open the one and type the other. They sign in if they are not already, confirm that they recognize your application, and press Allow.")%>
+    </p>
+    <p>
+        <%=tr("The user_code comes back formatted for reading aloud and typing -- {example} rather than {raw}. We normalize what the user submits, so lowercase, missing hyphens and stray spaces all match; but show it as we returned it, because that is the form that is easiest to transcribe correctly.", "", :example => "WDJB-MJHT", :raw => "WDJBMJHT")%>
+    </p>
+    <p>
+        <%=tr("The code is drawn from an alphabet that leaves out the characters people confuse when copying between two screens: there is no O or 0 and no I, L or 1 in a user_code. If you render it in your own interface, use a font that keeps the remaining characters distinct.")%>
+    </p>
+    <p>
+        <%=tr("The verification page limits how many codes one browser session may try ({attempts} by default) before it stops answering. That limit is what makes a code this short safe, so do not build anything that submits codes on the user's behalf.", "", :attempts => Platform::Config.oauth_device_code_attempts)%>
+    </p>
+    <p>
+        <%=tr("We deliberately do not return verification_uri_complete, the optional field in section 3.3.1 that embeds the code in the URL. A link or QR code carrying the code means the user never types it and never reads the page telling them what they are approving, which is the whole defense of this flow -- there is no redirect_uri for them to inspect and no client_secret in play. Please do not reconstruct one.")%>
+    </p>
+
+    <h2><%=tr("Step 3: Poll for the token")%></h2>
+    <p>
+        <%=tr("While the user is approving, poll the normal token endpoint with the device_code from step 1. Wait at least interval seconds between polls.")%>
+    </p>
+    <h3><%=tr("Oauth Endpoint")%></h3>
+    <div class="code_snippet">
+        https://<%=Platform::Config.site_base_url %>/platform/oauth/request_token
+    </div>
+    <h3><%=tr("Parameters")%></h3>
+    <p>
+        <table class="documentation_table">
+            <tr>
+                <th style="width:150px;">
+                    <%=tr("Name") %>
+                </th>
+                <th>
+                    <%=tr("Description") %>
+                </th>
+                <th style="width:150px;">
+                    <%=tr("Required") %>
+                </th>
+            </tr>
+            <tr>
+                <td>
+                    client_id
+                </td>
+                <td>
+                    <%=tr("Application key (or id) generated during the application registration.")%>
+                </td>
+                <td>
+                    true
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    grant_type
+                </td>
+                <td>
+                    <%=tr("Must be set to {urn}. Note that this grant type is a URN, not a bare word like the other flows.", "", :urn => "urn:ietf:params:oauth:grant-type:device_code")%>
+                </td>
+                <td>
+                    true
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    device_code
+                </td>
+                <td>
+                    <%=tr("The device_code returned in step 1 -- not the user_code.")%>
+                </td>
+                <td>
+                    true
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    client_secret
+                </td>
+                <td>
+                    <%=tr("Only if your application is registered as a confidential client.")%>
+                </td>
+                <td>
+                    false
+                </td>
+            </tr>
+        </table>
+    </p>
+    <h3><%=tr("Example")%></h3>
+    <div class="code_snippet">
+        POST https://<%=Platform::Config.site_base_url %>/platform/oauth/request_token<br>
+        <br>
+        client_id=<span class="code_snippet_value">YOUR_APP_KEY</span>&grant_type=urn:ietf:params:oauth:grant-type:device_code&device_code=<span class="code_snippet_value">DEVICE_CODE</span>
+    </div>
+    <h3><%=tr("Returned Fields")%></h3>
+    <p>
+        <%=tr("Once the user has approved, the poll answers with a token, in the same shape as the other flows:")%>
+    </p>
+    <p>
+        <table class="documentation_table">
+            <tr>
+                <th style="width:150px;">
+                    <%=tr("Name") %>
+                </th>
+                <th style="width:150px;">
+                    <%=tr("Type") %>
+                </th>
+                <th>
+                    <%=tr("Description") %>
+                </th>
+            </tr>
+            <tr>
+                <td>
+                    access_token
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("Access token to be used with every API request")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    refresh_token
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("Token that can be used to get a new access token. Store it -- a device-grant client has no cheap way to re-authorize, since it means asking the user to type another code.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    scope
+                </td>
+                <td>
+                    String
+                </td>
+                <td>
+                    <%=tr("The scope that was actually granted, which may be narrower than what you asked for.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    expires_in
+                </td>
+                <td>
+                    Number
+                </td>
+                <td>
+                    <%=tr("Seconds until the access token will expire") %>
+                </td>
+            </tr>
+        </table>
+    </p>
+
+    <h3><%=tr("Polling errors")%></h3>
+    <p>
+        <%=tr("Until the user acts, each poll answers with an error instead. These are the protocol rather than decoration -- handling the wrong one either spins your client forever or makes it give up on a request the user was about to approve -- so branch on the [bold: error] field in the JSON body:")%>
+    </p>
+    <p>
+        <%=tr("[bold: The polling errors are returned with HTTP 400], as RFC 8628 section 3.5 requires by deferring to RFC 6749 section 5.2. That includes authorization_pending, which is the answer you will see for most of a normal device authorization -- so do not treat a 400 from this endpoint as a failure in itself, and do not stop polling on the status code alone. Read the error field and decide from that.")%>
+    </p>
+    <p>
+        <table class="documentation_table">
+            <tr>
+                <th style="width:170px;">
+                    <%=tr("error") %>
+                </th>
+                <th style="width:60px;">
+                    <%=tr("Status") %>
+                </th>
+                <th>
+                    <%=tr("What it means and what to do") %>
+                </th>
+            </tr>
+            <tr>
+                <td>
+                    authorization_pending
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("The user has not approved yet. Keep polling at the same interval. This is the normal answer for most of the wait, and it is not a failure.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    slow_down
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("You are polling too fast. Add five seconds to your interval and carry on. Handle this even though we do not currently return it -- it is part of the grant, and a client that treats it as fatal will break the day a rate limit is added.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    access_denied
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("The user pressed Don't Allow. Stop polling and tell them. Do not start a new authorization by yourself.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    expired_token
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("Both codes expired before the user finished. Stop polling. You may start again from step 1 with a new pair of codes.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    invalid_grant
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("The device_code is unknown, belongs to another application, or has already been exchanged. A device_code is good for exactly one token -- store the token you were given rather than polling again with the code that produced it.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    invalid_request
+                </td>
+                <td>
+                    400
+                </td>
+                <td>
+                    <%=tr("Something is missing or malformed -- most often no device_code at all. Stop polling and fix the call.")%>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    invalid_client
+                </td>
+                <td>
+                    401
+                </td>
+                <td>
+                    <%=tr("Only reachable if your application is registered as a confidential client: the client_secret was missing or did not match. Stop polling and fix your credentials. A public client never sees this.")%>
+                </td>
+            </tr>
+        </table>
+    </p>
+    <h3><%=tr("Example")%></h3>
+    <div class="code_snippet">
+        HTTP/1.1 400 Bad Request<br>
+        <br>
+        {"error_description":"the user has not approved this request yet","error":"authorization_pending"}
+    </div>
+
+    <h2><%=tr("Security requirements")%></h2>
+    <ul>
+      <li>
+        <%=tr("[bold: Do not ship a client_secret.] This flow exists for applications that run on the user's machine, and anything distributed to users can be read by them, so a secret inside it authenticates nothing. Ask us to register your application as a public client; it is then exempt from client_secret on both calls above.")%>
+      </li>
+      <li>
+        <%=tr("[bold: There is no PKCE on this grant.] PKCE binds an authorization code to whoever asked for it through a code_challenge sent on the authorize request, and this flow has no authorize request to carry one. Do not send code_challenge or code_verifier here; the approval screen is what binds the grant instead.")%>
+      </li>
+      <li>
+        <%=tr("[bold: Treat the device_code as a credential.] It is what redeems the user's approval. Never display it, log it, or put it in a URL -- show the user_code instead, which is the one meant to be read.")%>
+      </li>
+      <li>
+        <%=tr("[bold: Tell the user what to expect before you show them a code.] The approval page is the only thing the user can inspect in this flow, and the standing attack is to send somebody a code out of the blue and have them approve an application they did not start. Name your application, say that a code is coming, and never show a code the user did not ask for.")%>
+      </li>
+      <li>
+        <%=tr("[bold: Use the refresh token.] Refreshing is far cheaper than asking the user to type a code again. The refresh token rules are the same as for the server side flow -- see [link: Refreshing Access Token] there, including rotation and the grace period.", "", :link => [url_for(:action => :oauth_server_side, :version => @version)])%>
+      </li>
+    </ul>
+</div>
+<%= render :partial => "footer" %>

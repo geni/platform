@@ -66,7 +66,11 @@ class Platform::Developer::HelpController < Platform::Developer::BaseController
   end
 
   def oauth_mobile
-    
+
+  end
+
+  def oauth_device
+
   end
 
   def oauth_extensions
