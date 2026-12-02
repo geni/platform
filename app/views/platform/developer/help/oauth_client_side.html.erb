@@ -262,7 +262,7 @@ if (Geni.access_token == "") {
     </p>
 
     <h2><%=tr("Security requirements")%></h2>
-    <ul>
+    <ul class="requirements_list">
       <li>
         <%=tr("[bold: Your page origin must be registered.] Popup and hidden-iframe responses are delivered with postMessage targeted at your application's registered origin, so a page on an origin we do not have on file will not receive the response at all. Check that your Callback URL, Site URL or Site Domain matches the scheme, host and port of the page running the SDK.")%>
       </li>
