@@ -131,6 +131,19 @@
       </tr>
       <tr>
         <td>
+        	<%=link_to("App Login Flow", :action => :oauth_app_login)%>
+        </td>
+        <td>
+          <a href="http://tools.ietf.org/html/draft-ietf-oauth-v2-20#section-4.4">Client Credentials</a>
+        </td>
+        <td>
+          <%=tr("Use this flow if your application needs to retrieve public data or take adminstrative actions. ") %>
+					<%=tr("The calls will not be made on behalf of the user, but on behalf of the app itself. ") %>
+					<%=tr("Unlike public api calls without a token, this flow has a higher rate limit.")%>
+        </td>
+      </tr>
+      <tr>
+        <td>
           <%=link_to(tr("Device Flow"), :action => :oauth_device)%>
         </td>
         <td>
@@ -139,19 +152,6 @@
         <td>
           <%=tr("Use this flow if your application cannot receive a redirect at all -- a command line tool, a set-top box, a smart TV or a daemon.")%>
           <%=tr("Your application shows the user a short code, the user types it into a page on any available browser, and your application polls until they approve.")%>
-        </td>
-      </tr>
-      <tr>
-        <td>
-        	<%=link_to("App Login Flow", :action => :oauth_app_login)%>
-        </td>
-        <td>
-          <a href="http://tools.ietf.org/html/draft-ietf-oauth-v2-20#section-4.4">Client Credentials</a>
-        </td>
-        <td>
-          <%=tr("Use this flow if your application needs to retrieve public data or take adminstrative actions. ") %>
-					<%=tr("The calls will not be made on behalf of the user, but on behalf of the app itself. ") %> 
-					<%=tr("Unlike public api calls without a token, this flow has a higher rate limit.")%>
         </td>
       </tr>
   	</table>
