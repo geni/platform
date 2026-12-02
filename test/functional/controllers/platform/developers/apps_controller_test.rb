@@ -92,6 +92,152 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     assert_equal 'Updated', app.name, 'Name should have changed'
   end
 
+  ##########################################################################
+  #### What the registration form may and may not set
+  ####
+  #### The capability flags live in a #permissions string column, so before the whitelist a
+  #### developer could post application[permissions] and grant themselves any of them --
+  #### including :trusted, which skips the consent screen entirely.
+  ##########################################################################
+
+  test 'create cannot grant capability flags through permissions' do
+    login_as developer
+
+    post :create,
+         :application => {:name => 'TestApp', :url => 'http://localhost',
+                          :callback_url => 'http://localhost', :contact_email => 'dev@geni.com',
+                          :permissions => 'trusted,public_client,no_rate_limit,grant_type_password'},
+         :authenticity_token => form_authenticity_token
+
+    app = Platform::Application.first(:order => 'id desc')
+    assert_equal 'TestApp', app.name, 'the registration itself should still succeed'
+
+    assert !app.trusted?,                     'trusted must not be self-grantable'
+    assert !app.public_client?,               'public_client must come from the client type field, not permissions'
+    assert app.rate_limited?,                 'no_rate_limit must not be self-grantable'
+    assert !app.allow_grant_type_password?,   'grant_type_password must not be self-grantable'
+  end
+
+  test 'update cannot grant capability flags through permissions' do
+    login_as developer
+    app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
+
+    put :update, :id => app.id,
+        :application => {:name => 'Updated', :permissions => 'trusted,no_rate_limit'},
+        :authenticity_token => form_authenticity_token
+
+    app.reload
+    assert_equal 'Updated', app.name, 'the permitted field should still have been applied'
+    assert !app.trusted?
+    assert app.rate_limited?
+  end
+
+  test 'create cannot choose its own key or secret' do
+    login_as developer
+
+    post :create,
+         :application => {:name => 'TestApp', :url => 'http://localhost',
+                          :callback_url => 'http://localhost', :contact_email => 'dev@geni.com',
+                          :key => 'chosen_key', :secret => 'chosen_secret'},
+         :authenticity_token => form_authenticity_token
+
+    app = Platform::Application.first(:order => 'id desc')
+    assert_not_equal 'chosen_key',    app.key
+    assert_not_equal 'chosen_secret', app.secret
+    assert_equal 40, app.key.length
+  end
+
+  # Every field _form.html.erb posts has to survive, or the form silently loses settings -- which
+  # is what rails-8.0.x does today with a six-field permit list.
+  test 'create keeps every field the form posts' do
+    login_as developer
+
+    post :create,
+         :application => {:name => 'TestApp', :url => 'http://localhost',
+                          :callback_url => 'http://localhost', :contact_email => 'dev@geni.com',
+                          :site_domain => 'example.com', :support_url => 'http://support.example.com',
+                          :privacy_policy_url => 'http://example.com/privacy',
+                          :terms_of_service_url => 'http://example.com/tos',
+                          :deauthorize_callback_url => 'http://example.com/deauth',
+                          :description => 'Described', :mobile_application_type => 'native'},
+         :authenticity_token => form_authenticity_token
+
+    app = Platform::Application.first(:order => 'id desc')
+    assert_equal 'example.com',                    app.site_domain
+    assert_equal 'http://support.example.com',     app.support_url
+    assert_equal 'http://example.com/privacy',     app.privacy_policy_url
+    assert_equal 'http://example.com/tos',         app.terms_of_service_url
+    assert_equal 'http://example.com/deauth',      app.deauthorize_callback_url
+    assert_equal 'Described',                      app.description
+    assert_equal 'native',                         app.mobile_application_type
+  end
+
+  ##########################################################################
+  #### Client type, which the developer declares
+  ##########################################################################
+
+  test 'a developer can declare the application a public client' do
+    login_as developer
+
+    post :create,
+         :application => {:name => 'TestApp', :url => 'http://localhost',
+                          :callback_url => 'http://localhost', :contact_email => 'dev@geni.com'},
+         :public_client => '1',
+         :authenticity_token => form_authenticity_token
+
+    app = Platform::Application.first(:order => 'id desc')
+    assert app.public_client?, 'the declaration should have been recorded'
+
+    # The trade: no client_secret required, PKCE required unconditionally in exchange.
+    assert app.pkce_required?, 'declaring public must also require PKCE'
+  end
+
+  test 'an application is confidential unless it declares otherwise' do
+    login_as developer
+
+    post :create,
+         :application => {:name => 'TestApp', :url => 'http://localhost',
+                          :callback_url => 'http://localhost', :contact_email => 'dev@geni.com'},
+         :authenticity_token => form_authenticity_token
+
+    app = Platform::Application.first(:order => 'id desc')
+    assert !app.public_client?
+    assert !app.pkce_required?
+  end
+
+  test 'clearing the client type drops both flags' do
+    login_as developer
+    app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
+    app.public_client
+    app.pkce_required
+    app.save!
+
+    put :update, :id => app.id,
+        :application => {:name => 'TestApp'},
+        :authenticity_token => form_authenticity_token
+
+    app.reload
+    assert !app.public_client?, 'unchecking should clear the declaration'
+    assert !app.pkce_required?, 'and should clear the PKCE requirement with it'
+  end
+
+  # Declaring a client type must not become a back door to the admin-only flags.
+  test 'declaring the client type leaves other flags alone' do
+    login_as developer
+    app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
+    app.trusted
+    app.save!
+
+    put :update, :id => app.id,
+        :application => {:name => 'TestApp'},
+        :public_client => '1',
+        :authenticity_token => form_authenticity_token
+
+    app.reload
+    assert app.public_client?
+    assert app.trusted?, 'an admin-granted flag must survive a client type change'
+  end
+
   test 'delete requires login' do
     delete :delete
     assert_redirected_to Platform::Config.default_url

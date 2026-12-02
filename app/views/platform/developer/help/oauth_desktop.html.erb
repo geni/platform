@@ -193,7 +193,7 @@
     <h2><%=tr("Security requirements")%></h2>
     <ul>
       <li>
-        <%=tr("[bold: Do not ship a client_secret in a desktop application.] Anything distributed to users can be read by them, so a secret inside it authenticates nothing. Ask us to register your application as a public client: it will then be exempt from client_secret and will use PKCE instead.")%>
+        <%=tr("[bold: Do not ship a client_secret in a desktop application.] Anything distributed to users can be read by them, so a secret inside it authenticates nothing. Check [bold: Client Type: this application cannot keep a secret] in your application settings: a public client is not asked for its client_secret, and must use PKCE instead on every authorization.")%>
       </li>
       <li>
         <%=tr("[bold: Use PKCE.] Generate a random code_verifier per authorization, send its SHA-256 digest as code_challenge (with code_challenge_method=S256) on the authorization request, and send the code_verifier when you exchange the code. That is what proves the application redeeming the code is the one that asked for it. Only S256 is accepted.")%>
