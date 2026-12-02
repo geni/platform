@@ -128,7 +128,7 @@ class Platform::Config
   # The old version handled neither.  It did `default_permissions.each do |keyword, data|` and
   # passed `data` straight to update_attributes, so against the gem's file it called
   # update_attributes(nil) and against Geni's it tried to create a scope named after the *group*
-  # with a nested hash of attributes.  Which is why production never had this catalogue in it --
+  # with a nested hash of attributes.  Which is why production never had this catalog in it --
   # only the two rows somebody added by hand.
   SCOPE_COLUMNS = %w[headline description position].freeze
 
@@ -422,7 +422,7 @@ class Platform::Config
   end
 
   # The minimum seconds between polls, handed to the client as "interval".  Section 3.5 lets the
-  # server answer slow_down to push it up; the client is required to honour that by adding five
+  # server answer slow_down to push it up; the client is required to honor that by adding five
   # seconds, so this is a floor rather than a promise.
   def self.oauth_device_poll_interval
     (oauth[:device_poll_interval] || 5).to_i

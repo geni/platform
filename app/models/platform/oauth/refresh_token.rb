@@ -85,7 +85,7 @@ class Platform::Oauth::RefreshToken < Platform::Oauth::OauthToken
   # matters here is its liveness, which is the only honest signal that the grant behind this token
   # still stands.  If the user deauthorized the application, or an admin revoked it, or a family
   # revocation swept through, the replacement is invalidated too -- and then an in-window
-  # presentation is not a retry worth honouring, it is a client using a withdrawn credential.
+  # presentation is not a retry worth honoring, it is a client using a withdrawn credential.
   def live_replacement
     return nil if replaced_by_id.nil?
 

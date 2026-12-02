@@ -171,7 +171,7 @@ module Platform::Oauth
       assert ids.include?(forever.id)
     end
 
-    test 'live_tokens_for honours a limit' do
+    test 'live_tokens_for honors a limit' do
       3.times { app.create_access_token(user) }
 
       assert_equal 2, OauthToken.live_tokens_for(app.id, user.id, 2).size
