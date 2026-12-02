@@ -335,6 +335,22 @@ module Platform
         # The code was issued without a challenge, so there is nothing to verify against.  A
         # public client should have sent one; that is what the pkce check is for.
         return nil unless client_application.try(:public_client?)
+
+        # An application that declared its own client type is held to the trade it made: public
+        # means no client_secret, and PKCE is what stands in for it.  Not routed through
+        # #oauth_violation! -- the staging there protects clients that already work, and an
+        # application that self-declared has no PKCE-less history to protect.  See
+        # Platform::Application#pkce_required.
+        if client_application.pkce_required?
+          Platform::Logger.error(
+            "OAUTH_PKCE_MISSING app=#{client_application.id} - self-declared public client " \
+            "exchanged a code issued without a code_challenge"
+          )
+
+          return { :error => :invalid_request,
+                   :error_description => "code_challenge is required for this application" }
+        end
+
         return nil unless oauth_violation!(:pkce, 'public client exchanged a code issued without a code_challenge')
 
         return { :error => :invalid_request,

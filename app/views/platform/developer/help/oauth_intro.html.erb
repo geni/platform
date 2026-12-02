@@ -24,7 +24,7 @@
         <td><%=tr("Send your client_secret")%></td>
         <td>
           <%=tr("The token endpoint now verifies client_secret on the authorization_code, refresh_token and password grants. Send it as a parameter, as the examples show, or as HTTP Basic credentials (client_id as the username, client_secret as the password), which is preferred.")%>
-          <%=tr("Applications that cannot keep a secret -- desktop, mobile and in-browser apps -- should be registered as public clients and use PKCE instead.")%>
+          <%=tr("Applications that cannot keep a secret -- desktop, mobile, command line and in-browser apps -- should declare themselves public clients and use PKCE instead. Check [bold: Client Type] in your application settings.")%>
         </td>
       </tr>
       <tr>
@@ -37,6 +37,7 @@
         <td><%=tr("Use PKCE for public clients")%></td>
         <td>
           <%=tr("Send a code_challenge (and code_challenge_method=S256) with the authorization request and the matching code_verifier when you exchange the code. This is how a public client proves it owns the code it is redeeming. Only S256 is supported; the plain method is not accepted.")%>
+          <%=tr("An application that declares itself a public client is required to do this on every authorization, not when a switch is flipped later: it is the credential that replaces the client_secret it no longer sends.")%>
         </td>
       </tr>
       <tr>

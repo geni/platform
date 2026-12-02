@@ -292,7 +292,7 @@ NSString *geniOauthURL = [NSString stringWithFormat:@"%@?client_id=%@&redirect_u
     <h2><%=tr("Security requirements")%></h2>
     <ul>
       <li>
-        <%=tr("[bold: Do not ship a client_secret in a mobile application.] It can be extracted from the binary, so it authenticates nothing. Ask us to register your application as a public client: it will then be exempt from client_secret and will use PKCE instead.")%>
+        <%=tr("[bold: Do not ship a client_secret in a mobile application.] It can be extracted from the binary, so it authenticates nothing. Check [bold: Client Type: this application cannot keep a secret] in your application settings: a public client is not asked for its client_secret, and must use PKCE instead on every authorization.")%>
       </li>
       <li>
         <%=tr("[bold: Use PKCE.] Generate a random code_verifier per authorization, send its SHA-256 digest as code_challenge (with code_challenge_method=S256) on the authorization request, and send the code_verifier when you exchange the code. Only S256 is accepted.")%>

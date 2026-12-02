@@ -169,6 +169,22 @@
   </tr>
 
   <tr>
+    <th style="vertical-align:top">
+      <%=tr('Client Type:','Client application field label')%>
+    </th>
+    <td style="height:30px;">
+      <label for="public_client" style="vertical-align: middle">
+        <%=check_box_tag("public_client", "1", @app.public_client?, :id => "public_client", :style=>"vertical-align: top;")%>
+        <%=tr("This application cannot keep a secret (public client)")%>
+      </label>
+    </td>
+    <td class="comments">
+      <%=tr("Check this if your application runs somewhere the user can read it -- a desktop or mobile app, a command line tool, or JavaScript in a browser. Anything you ship to users can be taken apart, so a client secret inside it protects nothing.", 'Client application field comment')%>
+      <%=tr("A public client is not asked for its client_secret, and must use [link: PKCE] instead on every authorization. Leave it unchecked if your application runs on a server you control and can keep its secret.", 'Client application field comment', :link => ["https://datatracker.ietf.org/doc/html/rfc7636"])%>
+    </td>
+  </tr>
+
+  <tr>
     <td colspan="3">
       <div class="edit_section_header" style="margin-top:10px;">
          <%=tr('Website', 'Client application section') %>
