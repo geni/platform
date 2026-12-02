@@ -64,6 +64,30 @@ class Platform::Application < ActiveRecord::Base
 
   attr_accessor :token_callback_url
 
+  # Settable by mass assignment, and nothing else is -- whoever is doing the assigning.
+  #
+  # This list is the whole reason the other branches of this gem carry
+  # `attr_protected :permissions, :key, :secret` and this one does not: on 3.2 the allowlist and
+  # config.active_record.whitelist_attributes are available, declaring both arms raises, and an
+  # allowlist is the stronger of the two anyway -- a column added later is closed by default
+  # rather than open until somebody remembers to name it.
+  #
+  # What it has to keep out.  #permissions is the capability-flag column read by #has_permission?,
+  # and the developer registration form used to post straight into
+  # Platform::Application.create(params[:application]).  With nothing declared, a developer could
+  # send application[permissions]=trusted,public_client,no_rate_limit and grant themselves every
+  # flag in .permissions -- including :trusted, which skips the consent screen entirely, and
+  # :grant_type_password, which the Trusted Apps help page promises is reviewed by hand.
+  #
+  # #key and #secret are kept out for a different reason: #generate_keys only fills them when
+  # they are nil, so a posted key or secret was kept rather than replaced.  validates_uniqueness_of
+  # :key stopped the interesting version of that -- no second application can claim an existing
+  # client_id -- but choosing your own credential is still not the form's business.  Both are set
+  # by the callback, which is direct assignment and unaffected.
+  #
+  # The controller also slices params against PERMITTED_APPLICATION_PARAMS, which is the layer
+  # that reports what it dropped.  This one is underneath it, because a gem cannot see every
+  # caller: host applications, admin screens and console scripts assign attributes too.
   attr_accessible :developer, :name, :description, :version, :api_version, :locale,
                   :contact_email, :support_url, :mobile_application_type, :url,
                   :site_domain, :canvas_url, :canvas_name, :auto_resize, :auto_signin,
@@ -245,6 +269,34 @@ class Platform::Application < ActiveRecord::Base
 
   def public_client?
     has_permission?(:public_client)
+  end
+
+  # Require PKCE of this application unconditionally, outside the :pkce enforcement switch.
+  #
+  # Set together with :public_client when a developer declares the client type themselves on the
+  # registration form.  Declaring yourself public removes the client_secret requirement, and PKCE
+  # is what is supposed to replace it -- but #verify_pkce! routes the "public client sent no
+  # code_challenge" case through #oauth_violation!, which only logs while Registry.oauth.enforce.pkce
+  # is off.  So a self-declared public client would otherwise have neither credential: an
+  # intercepted authorization code would be redeemable by whoever intercepted it, and the cost
+  # would fall on that application's users rather than on the developer who ticked the box.
+  #
+  # A separate flag rather than making PKCE unconditional for every public client, because the
+  # staging switch exists to avoid breaking clients that already work.  An application an admin
+  # flagged public before this existed may be mid-integration and not sending a challenge yet; one
+  # that declares itself public on the form today has no working PKCE-less history to protect, so
+  # enforcing immediately there breaks nobody.
+  def pkce_required(value=true)
+    set_permission(:pkce_required, value)
+  end
+
+  def pkce_required!(value=true)
+    pkce_required(value)
+    save!
+  end
+
+  def pkce_required?
+    has_permission?(:pkce_required)
   end
 
   # Ticket 19135
@@ -651,7 +703,8 @@ class Platform::Application < ActiveRecord::Base
   # flags.  Naming them here is the fix; that union is gone.
   def self.permissions
     [:no_rate_limit, :grant_type_password, :unlimited_models, :add_without_premium, :trusted,
-     :tos_required, :public_client, :allow_iframe, :sendgrid_callback, :skip_exception_logging]
+     :tos_required, :public_client, :pkce_required, :allow_iframe, :sendgrid_callback,
+     :skip_exception_logging]
   end
 
   def icon_url
