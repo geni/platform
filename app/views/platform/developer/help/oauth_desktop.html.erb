@@ -6,7 +6,10 @@
     <p>
     	  <%=tr("Desktop application flow is a slightly modified version of the client-side flow.")%>
         <%=tr("Since desktop applications do not normally run their own web servers, we cannot redirect back to the desktop app URL. Instead, we will redirect to an internal url with the returned fields.")%> 
-        <%=tr("Desktop applications can listen to the browser URL changes.") %> <%=tr("Once a URL is matched against a special Platform URL, desktop application can get the access token and other parameters from the URL.")%>  
+        <%=tr("Desktop applications can listen to the browser URL changes.") %> <%=tr("Once a URL is matched against a special Platform URL, desktop application can get the access token and other parameters from the URL.")%>
+    </p>
+    <p>
+        <%=tr("This flow needs an embedded browser whose URL your application can watch. If you have no browser to embed -- a command line tool, a daemon, a set-top box -- use the [link: Device Flow] instead, which asks the user to type a short code into a browser on any available device.", "", :link => [url_for(:action => :oauth_device, :version => @version)])%>
     </p>
     <h2><%=tr("Authentication & Authorization")%></h2>
     <p>
