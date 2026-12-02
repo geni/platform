@@ -819,8 +819,34 @@ class Platform::Config
     @api_supported_version_options ||= api[:supported_versions].collect{|v| ["v #{v}", v]}
   end
 
+  # The API version used when a request does not name one.  config.yml may set api.default_version
+  # explicitly, and should; when it does not, fall back to the newest supported version rather than
+  # to nil.
+  #
+  # nil here is not a harmless default.  api_reference(nil) returns nil, and the help navigation
+  # calls .keys on whatever it gets back, so a missing default_version takes out every page in the
+  # developer documentation.  The config template this gem ships has never carried the key, which
+  # means no application generated from it ever had working help pages until somebody noticed and
+  # added it by hand -- so deriving the value fixes installations that already copied the template,
+  # which adding the key to the template would not.
   def self.api_default_version
-    api[:default_version]
+    api[:default_version] || api_latest_supported_version
+  end
+
+  # The highest of api.supported_versions, compared as version numbers rather than as strings.
+  # String comparison gets ['1.9.0', '1.10.0'] backwards, and the two config.yml files in front of
+  # me disagree about the format enough -- ['1', '0'] against ['1.0.0', '2.0.0'] -- that assuming
+  # either one is not safe.  A value Gem::Version cannot parse falls back to the last entry, which
+  # is the order config.yml lists versions in.
+  def self.api_latest_supported_version
+    @api_latest_supported_version ||= begin
+      versions = (api_supported_versions || []).compact
+      begin
+        versions.max_by { |version| Gem::Version.new(version.to_s) }
+      rescue ArgumentError
+        versions.last
+      end
+    end
   end
 
   def self.api_explorer_app_id
