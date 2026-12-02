@@ -18,7 +18,13 @@ class Platform::Developer::HelpControllerTest < ActionController::TestCase
   # so neither can render here at all.
   UNTESTABLE = ['api', 'branding', 'terms'].freeze
 
-  ACTIONS = (Platform::Developer::HelpController.public_instance_methods(false).map { |m| m.to_s } - UNTESTABLE).sort
+  # Generated methods are rejected as well as the untestable ones.  Rails 3.0 compiles the
+  # before_filter conditions into a public method on the controller class itself --
+  # _one_time_conditions_valid_802? -- so deriving actions from public_instance_methods picks it
+  # up and then fails trying to render it.  No action starts with an underscore or ends in ?, !
+  # or =, which is a rule that holds whatever a given Rails version decides to define here.
+  ACTIONS = (Platform::Developer::HelpController.public_instance_methods(false).map { |m| m.to_s }.
+               reject { |name| name =~ /\A_/ or name =~ /[?!=]\z/ } - UNTESTABLE).sort
 
   # Collecting the failures rather than asserting inside the loop: one broken page should not hide
   # the state of the thirteen after it, which is most of the value of a test like this.
