@@ -8,6 +8,9 @@ gem "acts_as_tree", "~> 0.1.1"
 gem 'rails', '~> 3.2.22'
 gem 'tr8n', :git => 'https://github.com/geni/tr8n.git', :branch => 'rails-3.2.x'
 gem 'will_filter', :git => 'https://github.com/geni/will_filter.git', :branch => 'rails-3.2.x'
+# The application directory and both forums paginate.  This was missing from the Gemfile
+# altogether, so every one of those pages raised NoMethodError on #paginate.
+gem 'will_paginate', '~> 3.0'
 
 group :test do
   gem 'method_source',    :require => false
