@@ -40,12 +40,13 @@ class TemplateSyntaxTest < ActiveSupport::TestCase
   # Helpers that return their output rather than writing it to the buffer, which makes them unsafe
   # to open with a non-output tag.
   #
-  # form_for is deliberately absent on this branch.  Rails 2.3's form_for writes to the output
-  # buffer and yields, so <% form_for ... do %> is the correct spelling here -- and the output
-  # spelling is not even available, because the stdlib ERB this version compiles with parenthesizes
-  # an output tag's expression.  The Rails 3.1 branch adds form_for to this list, which is the
-  # version that broke it.
-  BUFFER_UNSAFE_HELPERS = %w[form_tag javascript_tag content_tag field_set_tag].freeze
+  # form_for and fields_for are on this list, and are not on the Rails 2.3 branch's: 2.3's
+  # form_for wrote to the output buffer and yielded, so the non-output tag was the correct
+  # spelling there, and the output spelling was not even available -- the stdlib ERB that version
+  # compiles with parenthesizes an output tag's expression.  Rails 3.1 is where both of those
+  # reversed.
+  BUFFER_UNSAFE_HELPERS = %w[form_tag form_for fields_for javascript_tag content_tag
+                             field_set_tag].freeze
 
   BLOCK_TAG = /<%(?!=|#|%)-?\s*([A-Za-z_][A-Za-z_0-9]*)\b[^%]*?\bdo\s*(\|[^|]*\|)?\s*-?%>/
 
