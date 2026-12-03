@@ -38,7 +38,16 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     end
 
     app = Platform::Application.first(:order => 'id desc')
-    assert_redirected_to "/developer/apps/index/#{app.id}"
+    assert_redirected_to :action => :index, :id => app.id
+    # And again as a literal path.  These redirects were once written out by hand as
+    # "/developer/apps/index/#{id}" -- correct-looking, and missing whatever prefix the host mounts
+    # this engine under, so a developer who registered an application landed on a 404.  The
+    # assertion above does catch that, but only because it generates its expectation from the
+    # engine's route set; the pair of them agree with each other whatever that route set says.  One
+    # assertion that names the path outright is what pins the mount prefix itself.  The dummy
+    # application mounts the engine at /platform.
+    assert_equal "/platform/developer/apps/index/#{app.id}",
+                 URI.parse(@response.redirect_url).path
     # Rails 3.0 uses @response.flash, Rails 3.1+ uses flash
     flash_accessor = defined?(Rails::VERSION) && Rails::VERSION::MAJOR == 3 && Rails::VERSION::MINOR >= 1 ? flash : @response.flash
     assert_match 'registered', flash_accessor[:trfn]
@@ -117,7 +126,7 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
 
     put :update, :id => app.id, :application => {:name => 'Updated'}, :authenticity_token => form_authenticity_token
-    assert_redirected_to "/developer/apps/index/#{app.id}"
+    assert_redirected_to :controller => 'platform/developer/apps', :action => :index, :id => app.id
 
     app.reload
     assert_equal 'Updated', app.name, 'Name should have changed'
@@ -281,7 +290,7 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
 
     assert_difference 'Platform::Application.count', -1 do
       delete :delete, :id => app.id, :authenticity_token => form_authenticity_token
-      assert_redirected_to "/developer/apps"
+      assert_redirected_to :controller => 'platform/developer/apps', :action => :index
     end
   end
 

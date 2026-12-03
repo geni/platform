@@ -86,7 +86,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
         application.store_logo(params[:new_logo]) unless params[:new_logo].blank?
 
         trfn('{app_name} registered', 'Client application controller notice', :app_name => Platform.escape_html(application.name) || '')
-        redirect_to "/developer/apps/index/#{application.id}"
+        redirect_to(:action => :index, :id => application.id)
       else
         flash[:error] = application.errors.full_messages.join(', ')
         prepare_form
@@ -134,7 +134,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
       old_app.update_attributes(:parent_id => app.id, :version => (old_app.version || 1.0))
     end
 
-    redirect_to(app&.id ? "/developer/apps/index/#{app.id}" : "/developer/apps")
+    redirect_to(:action => :index, :id => app&.id)
   end
 
   def update
@@ -156,7 +156,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
         end
 
         trfn('{app_name} updated.', 'Client applicaiton controller notice', :app_name => Platform.escape_html(application.name))
-        redirect_to "/developer/apps/index/#{application.id}"
+        redirect_to(:action => :index, :id => application.id)
       else
         flash[:error] = application.errors.full_messages.join(', ')
         prepare_form
@@ -174,7 +174,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
       trfn('{app_name} has been removed.', 'Client application controller notice', :app_name => Platform.escape_html(application.name))
     end
 
-    redirect_to "/developer/apps"
+    redirect_to(:action => :index)
   end
 
   def reset_secret
@@ -183,7 +183,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
       trfn('Secret for {app_name} has been reset.', 'Client application controller notice', :app_name => Platform.escape_html(application.name))
     end
 
-    redirect_to "/developer/apps/index/#{application.id}"
+    redirect_to(:action => :index, :id => application.id)
   end
 
   def submit
@@ -192,7 +192,7 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
       application.submit!
     end
 
-    redirect_to "/developer/apps/index/#{application.id}"
+    redirect_to(:action => :index, :id => application.id)
   end
 
   def lb_scopes
@@ -216,7 +216,7 @@ private
 
     unless application.developed_by?(Platform::Config.current_developer)
       trfe("You are not authorized to access this application")
-      redirect_to "/developer/apps"
+      redirect_to(:action => :index)
     end
   end
 
