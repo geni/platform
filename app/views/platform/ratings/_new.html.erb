@@ -1,5 +1,5 @@
  <div class="section_box colored">
-   <% form_tag({:controller => '/platform/ratings', :action => :submit_app_rating, :app_id => app.id}, {:id => :app_rating_form}) do %>
+   <%= form_tag({:controller => '/platform/ratings', :action => :submit_app_rating, :app_id => app.id}, {:id => :app_rating_form}) %>
      <%=hidden_field_tag(:rating_value, '0')%>
      <table style="width:100%" cellpadding="5px">
        <tr>
@@ -25,10 +25,10 @@
      <div style="text-align:center;padding:10px;">
       <%=link_to_function(tr('Submit Review', 'Client application action label'), "Platform.Effects.submit('app_rating_form')", :class=>'button super blue medium') %>
      </div>
-   <% end %>
+   </form>
  </div>
 
-<% javascript_tag do %>
+<script type="text/javascript">
   var selectedRating = 0;
 
   function ratingMouseOver(index) {
@@ -88,4 +88,4 @@
 			rows[i].addEventListener('mouseout', ratingBlockMouseOut);
     }
   }
-<% end %>
+</script>

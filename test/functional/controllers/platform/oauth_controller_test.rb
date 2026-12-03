@@ -378,7 +378,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
 
       body = @response.body
 
-      failures << "#{display}: the consent fields are not inside a form" unless form_rendered?(body, 'auth_form')
+      failures << "#{display}: the consent fields are not inside a form" unless platform_form_rendered?(body, 'auth_form')
       failures << "#{display}: no authorize field to carry the answer" unless body.include?('name="authorize"')
       failures << "#{display}: no Accept handler to submit the form" unless body.include?('doAccept')
     end
@@ -397,7 +397,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
                     :code_challenge => challenge, :code_challenge_method => 'S256'
 
     assert_response :success
-    assert form_rendered?(@response.body, 'auth_form'), 'the consent form did not render'
+    assert platform_form_rendered?(@response.body, 'auth_form'), 'the consent form did not render'
     assert_match challenge, @response.body
     assert_match 'S256', @response.body
   end
@@ -418,7 +418,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
     get :device
 
     assert_response :success
-    assert form_rendered?(@response.body), 'the device code form did not render'
+    assert platform_form_rendered?(@response.body), 'the device code form did not render'
     assert_match 'name="user_code"', @response.body
   end
 
@@ -430,7 +430,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
 
     assert_response :success
     assert_template 'device_confirm'
-    assert form_rendered?(@response.body), 'the device confirmation form did not render'
+    assert platform_form_rendered?(@response.body), 'the device confirmation form did not render'
 
     # Named the same, valued differently: it is the one form, and which button was pressed is the
     # whole answer.  Losing the form turns both buttons into no-ops.
@@ -440,24 +440,25 @@ class Platform::OauthControllerTest < ActionController::TestCase
     assert_match app.name, @response.body
   end
 
+  # The desktop flow lands here, and the script is the entire page: it reads the response out of
+  # the URL fragment and hands it to the opener.  No form to lose, but the same block syntax, and
+  # the same silence if it goes -- a blank page and a desktop application that waits forever.
+  test 'the desktop landing pages render their script' do
+    login_as user
+
+    get :auth_success
+    assert_response :success
+    assert_match '<script', @response.body
+
+    get :auth_failed
+    assert_response :success
+    assert_match '<script', @response.body
+  end
+
 private
 
   def callback_url
     'http://callback.url'
-  end
-
-  # Is there a form element around the fields -- an opening tag, and a closing tag after it?
-  #
-  # Both, because a half-rendered form is a real failure mode here: these templates close the
-  # form by hand, with a literal </form> after a form_tag called without a block.  That shape
-  # exists because the block form is Rails 2.3 syntax -- the helper wrote to the output buffer
-  # and yielded, so a non-output tag was free -- and from Rails 3.1 the helper returns its
-  # output and the tag discards it, block contents and all.  Checking only for the opening tag
-  # would miss a template that lost its closing one.
-  def form_rendered?(body, id = nil)
-    opening = id ? /<form[^>]*\bid="#{Regexp.escape(id)}"/ : /<form\b/
-    return false unless (match = body.match(opening))
-    body.index('</form>', match.end(0)).present?
   end
 
 end

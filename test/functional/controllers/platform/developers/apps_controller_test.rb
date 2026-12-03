@@ -26,6 +26,7 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     login_as developer
     get :new
     assert_response :success
+    assert platform_form_rendered?(@response.body), 'the registration form did not render'
   end
 
   test 'create requires login' do
@@ -83,6 +84,30 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
     get :edit, :id => app.id
     assert_response :success
+    assert platform_form_rendered?(@response.body), 'the edit form did not render'
+  end
+
+  # The remaining two pages that render a form here.  Both were written with the Rails 2.3
+  # block-helper syntax and asserting on the status code alone would not have noticed either of
+  # them coming back without the form.
+  test 'the new version page renders its form' do
+    login_as developer
+    app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
+
+    get :create_version, :id => app.id
+
+    assert_response :success
+    assert platform_form_rendered?(@response.body), 'the new version form did not render'
+  end
+
+  test 'the scopes lightbox renders its script' do
+    login_as developer
+    app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
+
+    get :lb_scopes, :id => app.id
+
+    assert_response :success
+    assert_match '<script', @response.body
   end
 
   test 'update requires login' do

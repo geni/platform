@@ -24,7 +24,7 @@
       file, so the wire format cannot change without breaking integrations we cannot update.
       The receiving half of the origin check lives in that same function.
     -%>
-    <% javascript_tag do %>
+    <script type="text/javascript">
       var PLATFORM_XD_PAYLOAD       = <%= @xd_payload_query.to_json %>;
       var PLATFORM_XD_TARGET_ORIGIN = <%= @xd_post_target.to_json %>;
 
@@ -36,6 +36,6 @@
       }
 
       document.addEventListener("DOMContentLoaded", sendFragment);
-    <% end %>
+    </script>
   </body>
 </html>
