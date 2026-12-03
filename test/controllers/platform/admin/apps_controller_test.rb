@@ -298,6 +298,7 @@ class Platform::Admin::AppsControllerTest < Platform::ControllerTestCase
     get :lb_scope
     assert_response :success
     assert assigned(:scope).new_record?
+    assert_select 'form input#scope_keyword'
     assert_no_match '<html', response.body
   end
 

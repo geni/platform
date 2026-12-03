@@ -90,6 +90,10 @@ module Platform
         login_as developer
         get :new
         assert_response :success
+
+        # The form element, not just the page.  A template that loses its form still renders its
+        # heading and still answers 200; there is simply nothing on it to fill in.
+        assert_select 'form input#application_name'
       end
 
       test 'create requires login' do
@@ -354,6 +358,7 @@ module Platform
         app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
         get :edit, params: {id: app.id}
         assert_response :success
+        assert_select 'form input#application_name'
       end
 
       # Platform::BaseController#record_not_found: the developer section's start page.
@@ -568,6 +573,7 @@ module Platform
         assert_equal app, assigned(:current_app)
         assert assigned(:app).new_record?
         assert_equal app.name, assigned(:app).name
+        assert_select 'form input#application_name'
       end
 
       test 'version creates the new version and retires the old one under it' do

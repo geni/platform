@@ -63,6 +63,11 @@ class Platform::Developer::DashboardControllerTest < Platform::ControllerTestCas
     get :settings
     assert_response :success
     assert_match app.name, response.body
+
+    # The form, not just the application name.  The name is printed inside form_tag's block, so
+    # it would go with the form -- but the table around it is what carries the checkboxes and the
+    # save button, and the page renders its heading either way.
+    assert_select 'form#apps_info_form'
   end
 
   test 'update_section over GET renders the section in the mode asked for' do

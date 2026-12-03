@@ -63,6 +63,7 @@ class Platform::Admin::CategoriesControllerTest < Platform::ControllerTestCase
     assert assigned(:category).new_record?
     assert_equal games, assigned(:parent)
     assert_equal games.id, assigned(:category).parent_id
+    assert_select 'form input#category_name'
   end
 
   test 'lb_update_category offers an existing category for editing' do
@@ -130,6 +131,7 @@ class Platform::Admin::CategoriesControllerTest < Platform::ControllerTestCase
     get :lb_update_application_category, params: {category_id: games.id, app_id: placed.id}
     assert_response :success
     assert_equal app_cat, assigned(:app_cat)
+    assert_select 'form input#application_category_position'
     assert_no_match '<html', response.body
   end
 

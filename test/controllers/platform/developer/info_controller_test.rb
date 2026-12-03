@@ -15,6 +15,9 @@ class Platform::Developer::InfoControllerTest < Platform::ControllerTestCase
     get :index
     assert_response :success
     assert_select 'div#basic_info_container'
+    # The container is outside the form, so it renders either way.  The form is what carries
+    # every field and the save button.
+    assert_select 'form#basic_info_form'
   end
 
   # A GET renders the section without saving anything -- that is how the page switches a section
