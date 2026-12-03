@@ -164,7 +164,7 @@ DEPENDENCIES
   railties!
   rake
   ruby-debug-ide
-  simplecov
+  simplecov (~> 0.22)
   solargraph
   sqlite3 (= 1.6.9)
   test-unit (= 3.6.2)
