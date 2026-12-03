@@ -3,7 +3,7 @@
 </div>
 
 <div class="section_box colored">
-  <% form_tag({:action => :topic}, {:method => :post, :id => "forum_topic_form"}) do %>
+  <%= form_tag({:action => :topic}, {:method => :post, :id => "forum_topic_form"}) %>
     <%=hidden_field_tag(:language_id, params[:language_id])%>
 
     <table style="width:99%">
@@ -34,10 +34,10 @@
         <%=link_to(tr("Cancel"), :action => :index)%>
         <% end %>
     </div>
-  <% end %>
+  </form>
 </div>
 
-<% javascript_tag do %>
+<script type="text/javascript">
 	document.addEventListener("DOMContentLoaded", function() {
     var element = document.getElementById('submit-msg');
     if (element) {
@@ -47,4 +47,4 @@
       });
     }
 	}
-<% end %>
+</script>

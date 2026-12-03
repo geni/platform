@@ -85,6 +85,14 @@ private
     end
   end
 
+  def platform_admin
+    @platform_admin ||= begin
+      admin = Platform::PlatformUser.create!(:name => 'Admin')
+      admin.make_admin!
+      admin
+    end
+  end
+
   def login_as(user)
     user = user.user if user.is_a?(Platform::Developer)
     @request.session[:platform_user_id] = user.id

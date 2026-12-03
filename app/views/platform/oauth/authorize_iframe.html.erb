@@ -91,7 +91,7 @@
 
   <%= render :partial => "authorize_form" %>
 
-  <% javascript_tag do %>
+  <script type="text/javascript">
     function doAccept() {
       var tosEl = document.getElementById('tos-accepted');
 
@@ -113,7 +113,7 @@
       document.getElementById('authorize').value = 0;
       document.getElementById('auth_form').submit();
     }
-  <% end %>
+  </script>
 
 </body>
 </html>
