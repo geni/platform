@@ -6,8 +6,8 @@ db/*.sqlite3
 test/dummy/db/*.sqlite3
 Gemfile.lock
 Gemfile.next.lock
-log/*.log
-test/dummy/log/*.log
+log/
+test/dummy/log/
 *.swp
 tmp/
 vendor
@@ -20,7 +20,10 @@ vendor
 # with no slash, which *does* match a log directory at any depth -- hence the difference between
 # the branches, and hence an earlier version of this comment being wrong about it here.)
 #
+# The log patterns name the directory rather than `*.log`, because a rotated log is test.log.0
+# and `*.log` does not match it.  One got committed that way.
+#
 # Adding the patterns is not enough on its own either: .gitignore is never consulted for a path
 # already in the index, so these needed a `git rm --cached` as well.
 test/dummy/db/*.sqlite3
-test/dummy/log/*.log
+test/dummy/log/

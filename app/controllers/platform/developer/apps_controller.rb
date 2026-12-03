@@ -43,9 +43,6 @@ class Platform::Developer::AppsController < Platform::Developer::BaseController
   # riding in on a mass assignment.
   #
   # Kept as one list used by #create, #update and #version, because all three take the same form.
-  # rails-8.0.x has an #application_params permitting six of these twenty-one, so site_domain,
-  # the privacy policy and terms URLs, the deauthorize callback and every canvas, iOS and Android
-  # field are silently dropped there; that branch needs this list too.
   PERMITTED_APPLICATION_PARAMS = [
     :name, :description, :locale, :contact_email, :support_url, :mobile_application_type,
     :version, :api_version,

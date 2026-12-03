@@ -187,8 +187,8 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     assert_equal 40, app.key.length
   end
 
-  # Every field _form.html.erb posts has to survive, or the form silently loses settings -- which
-  # is what rails-8.0.x does today with a six-field permit list.
+  # Every field _form.html.erb posts has to survive, or the form silently loses settings: the
+  # developer fills a field in, is told the application was updated, and gets it back empty.
   test 'create keeps every field the form posts' do
     login_as developer
 
