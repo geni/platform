@@ -1,4 +1,13 @@
-<% form_tag('/oauth/authorize', :id => 'auth_form') do %>
+<%# form_tag is called without a block and the form closed by hand, deliberately.
+    This used to pass a block, opened with a plain evaluating tag rather than an output one,
+    which is Rails 2.3 block-helper syntax: back then the helper wrote its output straight to
+    the buffer and yielded, so discarding the return value cost nothing.  From Rails 3.1 the
+    helper returns its output instead and a non-output tag throws it away -- and what gets
+    thrown away is the whole block, every hidden field below included.  The consent screen
+    still answered 200; there was simply no form on it to click Allow in.
+    With no block form_tag returns just the opening tag, and writing that out behaves the
+    same on every version. %>
+<%= form_tag('/oauth/authorize', :id => 'auth_form') %>
   <%= hidden_field_tag "response_type", @response_type%>
   <%= hidden_field_tag "client_id", params[:client_id]%>
   <%= hidden_field_tag "redirect_url", @redirect_url %>
@@ -12,9 +21,12 @@
   <%= hidden_field_tag "code_challenge", params[:code_challenge] %>
   <%= hidden_field_tag "code_challenge_method", params[:code_challenge_method] %>
   <%= hidden_field_tag 'authorize', 1 %>
-<% end %>
+</form>
 
-<% javascript_tag do %>
+<%# A literal script element for the same reason: javascript_tag with a block is discarded
+    from Rails 3.1 on, which took the Accept and Deny handlers with it.  Nothing here needs
+    the helper -- it only wraps the body in a script tag. %>
+<script type="text/javascript">
   function doAccept() {
     var tosEl = document.getElementById('tos-accepted');
 
@@ -49,4 +61,4 @@
       });
     }
   });
-<% end %>
+</script>
