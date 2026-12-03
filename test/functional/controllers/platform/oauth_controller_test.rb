@@ -304,7 +304,7 @@ class Platform::OauthControllerTest < ActionController::TestCase
 
   test 'polling an expired code is expired_token, and a 400' do
     code = app.create_device_code
-    code.update_attributes(:valid_to => 1.minute.ago)
+    expire(code)
 
     get :request_token, :grant_type => DEVICE_GRANT, :client_id => app.key,
                         :device_code => code.device_code
@@ -455,6 +455,21 @@ private
 
   def callback_url
     'http://callback.url'
+  end
+
+  # Put a token's expiry in the past.
+  #
+  # An UPDATE rather than #update_attributes(:valid_to => ...).  valid_to is not in
+  # Platform::Oauth::OauthToken's attr_accessible list, and on the branch where
+  # whitelist_attributes is on the assignment is dropped without a word -- so the row stayed live,
+  # the poll answered authorization_pending, and the test asserting expired_token failed for a
+  # reason nothing in it mentions.  Writing the column directly means the same thing everywhere,
+  # the way #clear_expiry in oauth_token_test.rb already does.
+  def expire(token)
+    token.class.connection.update(
+      "UPDATE #{token.class.table_name} SET valid_to = '#{1.minute.ago.to_s(:db)}' " \
+      "WHERE id = #{token.id.to_i}")
+    token.reload
   end
 
 end
