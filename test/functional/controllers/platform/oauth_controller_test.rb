@@ -340,10 +340,120 @@ class Platform::OauthControllerTest < ActionController::TestCase
     assert_equal 'invalid_request', JSON.parse(@response.body)['error']
   end
 
+  ##########################################################################
+  #### The pages a person has to be able to use
+  ####
+  #### Everything above this point talks to the endpoints directly, posting the parameters a
+  #### browser would have posted.  That is how the interactive half of this controller came to
+  #### have no coverage at all: a consent screen whose form never reaches the page still answers
+  #### 200, and a test that posts :authorize itself never notices that nobody could have.
+  ####
+  #### So these tests render, and they look for the form element and the control that answers
+  #### rather than for the page around them.  A template can lose a whole block -- the form tag,
+  #### every field inside it, the submit button -- and still return a page with a heading, the
+  #### application's name and the right HTTP status on it.
+  ##########################################################################
+
+  # display=hidden is deliberately not in this list.  A consent form inside a hidden iframe can
+  # never be clicked, so that case answers the opener over the xd channel instead of rendering --
+  # which is its own test, below.
+  CONSENT_DISPLAYS = %w[web popup iframe mobile desktop fluid].freeze
+
+  test 'the consent form renders on every display that shows one' do
+    login_as user
+
+    failures = []
+
+    CONSENT_DISPLAYS.each do |display|
+      get :authorize, :client_id => app.id, :response_type => 'code', :display => display
+
+      unless @response.success?
+        failures << "#{display}: responded #{@response.response_code}"
+        next
+      end
+
+      body = @response.body
+
+      failures << "#{display}: the consent fields are not inside a form" unless form_rendered?(body, 'auth_form')
+      failures << "#{display}: no authorize field to carry the answer" unless body.include?('name="authorize"')
+      failures << "#{display}: no Accept handler to submit the form" unless body.include?('doAccept')
+    end
+
+    assert_equal [], failures, "the consent screen did not render:\n  #{failures.join("\n  ")}"
+  end
+
+  # PKCE's challenge arrives on the GET and is only used once the user clicks Allow, so it has to
+  # make the round trip through this form.  If the form is lost the challenge is lost with it, and
+  # the client's later code_verifier has nothing to be checked against.
+  test 'the consent form carries the pkce challenge through to the post' do
+    login_as user
+    challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+
+    get :authorize, :client_id => app.id, :response_type => 'code',
+                    :code_challenge => challenge, :code_challenge_method => 'S256'
+
+    assert_response :success
+    assert form_rendered?(@response.body, 'auth_form'), 'the consent form did not render'
+    assert_match challenge, @response.body
+    assert_match 'S256', @response.body
+  end
+
+  test 'display=hidden answers the opener rather than rendering a form nobody can click' do
+    login_as user
+
+    get :authorize, :client_id => app.id, :response_type => 'code', :display => 'hidden'
+
+    assert_response :success
+    assert_template 'xd'
+    assert_no_match(/auth_form/, @response.body)
+  end
+
+  test 'the device code page renders a form to type the code into' do
+    login_as user
+
+    get :device
+
+    assert_response :success
+    assert form_rendered?(@response.body), 'the device code form did not render'
+    assert_match 'name="user_code"', @response.body
+  end
+
+  test 'the device confirmation page renders both answers as submit buttons' do
+    login_as user
+    code = app.create_device_code
+
+    post :device, :user_code => code.user_code_for_display
+
+    assert_response :success
+    assert_template 'device_confirm'
+    assert form_rendered?(@response.body), 'the device confirmation form did not render'
+
+    # Named the same, valued differently: it is the one form, and which button was pressed is the
+    # whole answer.  Losing the form turns both buttons into no-ops.
+    assert_match 'name="authorize"', @response.body
+    assert_match 'value="1"', @response.body
+    assert_match 'value="0"', @response.body
+    assert_match app.name, @response.body
+  end
+
 private
 
   def callback_url
     'http://callback.url'
+  end
+
+  # Is there a form element around the fields -- an opening tag, and a closing tag after it?
+  #
+  # Both, because a half-rendered form is a real failure mode here: these templates close the
+  # form by hand, with a literal </form> after a form_tag called without a block.  That shape
+  # exists because the block form is Rails 2.3 syntax -- the helper wrote to the output buffer
+  # and yielded, so a non-output tag was free -- and from Rails 3.1 the helper returns its
+  # output and the tag discards it, block contents and all.  Checking only for the opening tag
+  # would miss a template that lost its closing one.
+  def form_rendered?(body, id = nil)
+    opening = id ? /<form[^>]*\bid="#{Regexp.escape(id)}"/ : /<form\b/
+    return false unless (match = body.match(opening))
+    body.index('</form>', match.end(0)).present?
   end
 
 end
