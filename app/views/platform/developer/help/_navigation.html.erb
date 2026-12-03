@@ -41,7 +41,14 @@
 }
 </style>
 
-<% form_tag({}, :id => "version_form", :method => :get) do %>
+<%# form_tag is called without a block and the form closed by hand, deliberately.
+    This used to pass a block, opened with a plain evaluating tag rather than an output
+    one, which is Rails 2.3 block-helper syntax: back then the helper wrote straight to
+    the output buffer, so discarding its return value cost nothing.  Rails 3 helpers
+    return their output instead, and a non-output tag throws it away -- which silently
+    lost this entire sidebar, every link in it, on 3.1.  With no block form_tag returns
+    just the opening tag, and writing that out behaves the same on every version. %>
+<%= form_tag({}, :id => "version_form", :method => :get) %>
 <%=hidden_field_tag(:path, params[:path])%>
 <div class="documentation_sidebar">
 	<div class="navigation_header"><%=tr("Introduction")%></div>
@@ -103,4 +110,4 @@
 
 	<% end %>
 </div>
-<% end %>
+</form>
