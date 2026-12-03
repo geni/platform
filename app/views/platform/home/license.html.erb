@@ -1,4 +1,8 @@
-<%= tr8n_with_options_tag(:default_locale => 'en-US', :admin => true) do %>
+<%# Tr8n::Config.with_options, spelled the way /platform/forum/index.html.erb spells it.  This
+    used to call tr8n_with_options_tag, a helper that exists in neither this engine nor tr8n, in
+    an output tag with a block -- which the Rails 2.3 compiler cannot even parse.  So the page
+    failed twice over, and has never rendered. %>
+<% Tr8n::Config.with_options(:default_locale => 'en-US', :admin => true) do %>
 
 <style>
 	h3 {
