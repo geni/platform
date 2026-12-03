@@ -66,7 +66,13 @@ if defined?(PlatformGem::Application)
     end
 
     [:apps, :categories, :developers].each do |ctrl|
-      match "/platform/admin/#{ctrl}/:action" => "platform/admin/#{ctrl}#:action", :via => [:get, :post]
+      # Same explicit controller scope the two blocks above use, and for the same reason: with
+      # the "controller#:action" spelling Rails 3.1 would not generate a route for these at all,
+      # so every admin page was unreachable from a functional test and the :action segment went
+      # missing from generated URLs.
+      controller "platform/admin/#{ctrl}" do
+        match "/platform/admin/#{ctrl}(/:action)", :via => [:get, :post]
+      end
     end
 
     namespace :platform do
