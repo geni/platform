@@ -24,7 +24,13 @@ Platform::Engine.routes.draw do
   end
 
   [:apps, :categories, :developers].each do |ctrl|
-    match "/admin/#{ctrl}/:action" => "platform/admin/#{ctrl}#:action", :via => [:get, :post]
+    # Same explicit controller scope the two blocks above use, and for the same reason: with the
+    # "controller#:action" spelling the router would not generate a route for these at all, so
+    # every admin page was unreachable from a functional test and the :action segment went missing
+    # from generated URLs.
+    controller "platform/admin/#{ctrl}" do
+      match "/admin/#{ctrl}(/:action)", :via => [:get, :post]
+    end
   end
 
   namespace :developer do
