@@ -28,4 +28,14 @@ class Platform::LoginControllerTest < ActionController::TestCase
     assert_match 'name="password"', @response.body
     assert_match 'name="name"', @response.body
   end
+
+  # The Female radio button carried value="male", so anybody who picked it registered as male and
+  # the button never showed as selected afterwards.  Asserting on the set of values rather than on
+  # one of them, because the bug was a duplicate and a missing value at the same time.
+  test 'the registration form offers a distinct value for each gender' do
+    get :register
+
+    values = @response.body.scan(/<input[^>]*name="gender"[^>]*value="([^"]*)"/).flatten.sort
+    assert_equal %w[female male unknown], values
+  end
 end
