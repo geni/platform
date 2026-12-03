@@ -118,7 +118,7 @@ class Platform::Config
   # The old version handled neither.  It did `default_permissions.each do |keyword, data|` and
   # passed `data` straight to update, so against the gem's file it called update(nil) and against
   # Geni's it tried to create a scope named after the *group* with a nested hash of attributes.
-  # Which is why production never had this catalogue in it -- only the two rows somebody added by
+  # Which is why production never had this catalog in it -- only the two rows somebody added by
   # hand.
   SCOPE_COLUMNS = %w[headline description position].freeze
 

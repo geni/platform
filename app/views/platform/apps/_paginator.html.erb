@@ -1,5 +1,5 @@
 <%# Only when there is more than one page.  The button with nowhere to go is disabled -- it used to
-    be grey but still clickable, calling goPage with no page.  The class keeps it in the line. %>
+    be gray but still clickable, calling goPage with no page.  The class keeps it in the line. %>
 <% if apps.total_pages.to_i > 1 %>
   <%=tr("Page {num} of {count}", "", {num: apps.current_page, count: apps.total_pages})%>
   &nbsp;

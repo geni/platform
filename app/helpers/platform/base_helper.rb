@@ -44,7 +44,7 @@ module Platform
     # The open/closed disclosure triangle in front of a collapsible section.  Renders both spans;
     # Platform.Effects.toggle swaps which one is hidden.
     #
-    # Three things were wrong, and the first two compounded rather than cancelling out:
+    # Three things were wrong, and the first two compounded rather than canceling out:
     #
     #   * the method assembled a String and handed it back, so ERB escaped the whole thing and
     #     every toggler on every page rendered its own markup as visible text;
@@ -205,7 +205,7 @@ module Platform
     # Always a <button>: button_to is handed a block even for a plain label.  Without one it
     # renders <input type="submit"> in a host whose button_to_generates_button_tag is off (any
     # load_defaults before 7.0), which button.platform_post_link doesn't style -- so these would
-    # have been grey form buttons there.
+    # have been gray form buttons there.
     def platform_post_link_to(label_or_url, url_or_options = nil, options = nil, &block)
       if block
         url, options = label_or_url, url_or_options || {}

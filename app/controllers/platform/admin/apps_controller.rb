@@ -45,7 +45,7 @@ module Platform
       #   @scopes = Platform::ApplicationScope.filter(:params => params, :filter => Platform::ApplicationScopeFilter)
       # end
 
-      # The OAuth scope catalogue.  Capability flags are not managed here -- they are the
+      # The OAuth scope catalog.  Capability flags are not managed here -- they are the
       # Add/Remove links on an application's own page, which write the
       # platform_applications.permissions column.
       def scopes

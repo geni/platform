@@ -42,7 +42,7 @@ class Platform::Admin::AppsControllerTest < Platform::ControllerTestCase
     assert_includes assigned(:users).results.to_a, app_user
   end
 
-  test 'scopes lists the scope catalogue' do
+  test 'scopes lists the scope catalog' do
     scope = Platform::Scope.find_or_create('user_basic')
     login_as admin_user
 
@@ -289,7 +289,7 @@ class Platform::Admin::AppsControllerTest < Platform::ControllerTestCase
   end
 
   ##########################################################################
-  #### lb_scope / delete_scope -- the scope catalogue editor
+  #### lb_scope / delete_scope -- the scope catalog editor
   ##########################################################################
 
   test 'lb_scope offers a blank form for a new scope' do

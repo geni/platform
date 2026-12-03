@@ -231,7 +231,7 @@ module Platform::Oauth
       assert token.replayed?
     end
 
-    # A zero window is how the strict, pre-grace behaviour is restored without a deploy.
+    # A zero window is how the strict, pre-grace behavior is restored without a deploy.
     test 'a window of zero makes every second presentation a replay' do
       token       = app.create_refresh_token(user)
       replacement = app.create_refresh_token(user)

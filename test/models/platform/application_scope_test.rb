@@ -49,7 +49,7 @@ module Platform
 
       assert_equal 0, Platform::ApplicationScope.where(application_id: id).count
       assert_equal 1, Platform::Scope.where(id: scope.id).count,
-                   'the scope catalogue entry is not an application dependent'
+                   'the scope catalog entry is not an application dependent'
     end
 
   end # class ApplicationScopeTest

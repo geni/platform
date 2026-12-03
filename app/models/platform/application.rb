@@ -223,7 +223,7 @@ module Platform
     # what the application is registered for.
     #
     # Narrowing only has teeth once applications carry registered scopes, and none do:
-    # #registered_scopes returns [], so this hands the request back unchanged -- the behaviour
+    # #registered_scopes returns [], so this hands the request back unchanged -- the behavior
     # that has always been in place -- and the caller logs that it could not narrow.  Mapping
     # scopes onto API resources is the part that still has to be designed.
     def granted_scope(requested)
@@ -741,7 +741,7 @@ module Platform
     # allow_iframe, sendgrid_callback and skip_exception_logging are listed because they are real
     # flags the host application reads and were missing, so the only way to grant them was a
     # console.  Geni had worked around that by adding rows to platform_permissions, which it then
-    # unioned into this list -- which is how a scope catalogue came to hold capability flags.
+    # unioned into this list -- which is how a scope catalog came to hold capability flags.
     # Naming them here is the fix; that union is gone.
     def self.permissions
       [:no_rate_limit, :grant_type_password, :unlimited_models, :add_without_premium, :trusted,

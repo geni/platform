@@ -23,7 +23,7 @@ class AddReplacedByToPlatformOauthTokens < ActiveRecord::Migration[8.0]
   #
   # Nullable, and null is the normal state -- it is set only on the one row that was exchanged.  A
   # row carrying exchanged_at but no replaced_by_id predates this migration, and
-  # #grace_period_replacement treats that as a replay, so existing rows keep the behaviour they
+  # #grace_period_replacement treats that as a replay, so existing rows keep the behavior they
   # already had.
   #
   # Instance methods rather than `def self.up` / `def self.down`, which the sibling migrations on

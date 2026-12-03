@@ -69,7 +69,7 @@ class Platform::BaseControllerTest < Platform::ControllerTestCase
     assert_equal false, @controller.mobile_device?
   end
 
-  test 'mobile_device? recognises an iPhone and an Android' do
+  test 'mobile_device? recognizes an iPhone and an Android' do
     ['iPhone', 'Mozilla/5.0 (Linux; Android 14)'].each do |agent|
       @request.user_agent = agent
       get :index

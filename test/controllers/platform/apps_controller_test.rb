@@ -29,9 +29,9 @@ class Platform::AppsControllerTest < Platform::ControllerTestCase
 
   # /platform/common/_scripts loads platform.js and then calls initializePlatform() -- in a block
   # written `<% javascript_tag do %>`, which discards what the block captures.  So the script was
-  # fetched and never initialised on every page that renders one of the three common headers,
+  # fetched and never initialized on every page that renders one of the three common headers,
   # which is every page in the gem outside the oauth templates.
-  test 'index loads and initialises the platform javascript' do
+  test 'index loads and initializes the platform javascript' do
     login_as user
     category
 
@@ -100,7 +100,7 @@ class Platform::AppsControllerTest < Platform::ControllerTestCase
   end
 
   # The pager (_paginator): nothing for one page; otherwise the button with nowhere to go is a
-  # disabled span rather than a grey link that called goPage with no page.
+  # disabled span rather than a gray link that called goPage with no page.
   test 'the search pager only appears for more than one page' do
     login_as user
     category

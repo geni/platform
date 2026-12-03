@@ -35,7 +35,7 @@ module Platform
     #
     # A key given explicitly wins even when its value is nil or blank, which the registered
     # callback and origin tests depend on: "an application with no callback_url" is a case with
-    # its own behaviour, and `||=` would have quietly filled the default back in.
+    # its own behavior, and `||=` would have quietly filled the default back in.
     def create_app(params={})
       {
         callback_url: 'http://localhost',

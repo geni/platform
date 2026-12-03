@@ -1165,9 +1165,9 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
     assert_nil token.reload.invalidated_at
   end
 
-  # While the check is staged a caller that sends no credentials gets the old behaviour,
+  # While the check is staged a caller that sends no credentials gets the old behavior,
   # including the unscoped token lookup -- which is the whole point of staging it.
-  test 'revocation with no client_id keeps the old unscoped behaviour while the check is staged' do
+  test 'revocation with no client_id keeps the old unscoped behavior while the check is staged' do
     other = create_app(name: 'Other')
     token = Platform::Oauth::AccessToken.create!(user: user, application: other, token: 'theirs')
 
@@ -1292,7 +1292,7 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
 
   # #granted_scope needs something to narrow against, and nothing is registered for any
   # application while enable_scopes? is off -- so the request passes through, which is the
-  # existing behaviour.
+  # existing behavior.
   test 'the requested scope is granted while the scope system is off' do
     login_as user
 

@@ -55,7 +55,7 @@ module Platform::Oauth
     end
 
     # #expire_in returning early on nil is what let every refresh token ever issued be permanent:
-    # Application#create_refresh_token used to default its interval to nil.  The behaviour is
+    # Application#create_refresh_token used to default its interval to nil.  The behavior is
     # still here and still correct for a token that is meant not to expire, so it is the caller
     # that has to pass a lifetime.
     test 'expire_in with nil leaves valid_to unset' do
