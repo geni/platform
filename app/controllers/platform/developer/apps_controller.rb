@@ -29,6 +29,35 @@ module Platform
 
       before_action :validate_application_developer, except: [:index, :new, :create, :version]
 
+      # The attributes the registration form is allowed to set, which is every field
+      # _form.html.erb actually posts and nothing else.
+      #
+      # This list used to be six names long -- :name, :url, :callback_url, :contact_email,
+      # :description and :version -- while the form posts twenty-one.  #permit dropped the other
+      # fifteen without a word: the API version, the locale, the support URL, the mobile
+      # application type, the site domain, the deauthorize callback, the privacy policy and terms
+      # of service URLs, and every canvas, iOS and Android field.  A developer filled in their
+      # canvas URL and their iOS bundle ID, saved, was told the application had been updated, and
+      # got a form back with those fields empty again.
+      #
+      # The list is also what keeps the capability flags out.  Platform::Application declares them
+      # in a #permissions string column, so without it a developer could post
+      # application[permissions]=trusted,public_client,... and grant themselves every flag in
+      # Platform::Application.permissions -- :trusted skips the consent screen, :no_rate_limit
+      # lifts the rate limit, :grant_type_password turns on a flow the help pages promise is
+      # reviewed by hand.
+      #
+      # Kept as one list used by #create, #update and #version, because all three take the same
+      # form.
+      PERMITTED_APPLICATION_PARAMS = [
+        :name, :description, :locale, :contact_email, :support_url, :mobile_application_type,
+        :version, :api_version,
+        :url, :site_domain,
+        :canvas_url, :canvas_name, :auto_resize, :auto_signin,
+        :ios_bundle_id, :itunes_app_store_id, :android_key_hash,
+        :callback_url, :deauthorize_callback_url, :privacy_policy_url, :terms_of_service_url
+      ].freeze
+
       def index
         @app = Platform::Application.find_by_id(params[:id]) if params[:id]
         @app = nil unless @app and @app.developed_by?(Platform::Config.current_developer)
@@ -200,8 +229,24 @@ module Platform
         end
       end
 
+      # What the form may set, and nothing else.  See PERMITTED_APPLICATION_PARAMS.
       def application_params
-        params.require(:application).permit(:name, :url, :callback_url, :contact_email, :description, :version)
+        submitted = params.require(:application)
+        permitted = submitted.permit(*PERMITTED_APPLICATION_PARAMS)
+
+        # Logged rather than rejected: a stale form or a host application posting an extra field
+        # should not fail a registration, but an attempt at a flag column should be visible.
+        # action_on_unpermitted_parameters already logs in development and test and is off in
+        # production by default, which is the environment where it would matter.
+        dropped = submitted.keys.map(&:to_s) - permitted.keys.map(&:to_s)
+        unless dropped.empty?
+          Platform::Logger.error(
+            "APP_PARAMS_DROPPED developer=#{Platform::Config.current_developer.try(:id)} " \
+            "keys=#{dropped.sort.join(',')}"
+          )
+        end
+
+        permitted
       end
 
       def prepare_form

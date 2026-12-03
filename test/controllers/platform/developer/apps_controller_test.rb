@@ -127,6 +127,122 @@ module Platform
         assert_match 'invalid', flash[:error]
       end
 
+      ##########################################################################
+      #### What the registration form is allowed to set
+      ####
+      #### Two ways for the permit list to be wrong, and only one of them is loud.  Too narrow and
+      #### the form silently loses settings: the developer fills a field in, is told the
+      #### application was updated, and gets the field back empty.  Too wide and #permissions is
+      #### reachable, which is the column holding every capability flag -- including :trusted,
+      #### which skips the consent screen entirely.
+      ##########################################################################
+
+      # Every field _form.html.erb posts has to survive.  The list here was six names long while
+      # the form posted twenty-one, so fifteen went over the side without a word.
+      test 'create keeps every field the form posts' do
+        login_as developer
+
+        post :create, params: {
+          application: {name: 'TestApp', url: 'http://localhost',
+                        callback_url: 'http://localhost', contact_email: 'dev@example.com',
+                        site_domain: 'example.com', support_url: 'http://support.example.com',
+                        privacy_policy_url: 'http://example.com/privacy',
+                        terms_of_service_url: 'http://example.com/tos',
+                        deauthorize_callback_url: 'http://example.com/deauth',
+                        canvas_url: 'http://example.com/canvas', canvas_name: 'testapp',
+                        ios_bundle_id: 'com.example.testapp', itunes_app_store_id: '123456',
+                        android_key_hash: 'abc123', api_version: '1.0', locale: 'en',
+                        description: 'Described', mobile_application_type: 'native'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app = Platform::Application.order('id desc').first
+        assert_equal 'example.com',                app.site_domain
+        assert_equal 'http://support.example.com', app.support_url
+        assert_equal 'http://example.com/privacy', app.privacy_policy_url
+        assert_equal 'http://example.com/tos',     app.terms_of_service_url
+        assert_equal 'http://example.com/deauth',  app.deauthorize_callback_url
+        assert_equal 'http://example.com/canvas',  app.canvas_url
+        assert_equal 'testapp',                    app.canvas_name
+        assert_equal 'com.example.testapp',        app.ios_bundle_id
+        assert_equal '123456',                     app.itunes_app_store_id
+        assert_equal 'abc123',                     app.android_key_hash
+        assert_equal '1.0',                        app.api_version
+        assert_equal 'en',                         app.locale
+        assert_equal 'Described',                  app.description
+        assert_equal 'native',                     app.mobile_application_type
+      end
+
+      test 'update keeps every field the form posts' do
+        login_as developer
+        app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
+
+        put :update, params: {
+          id: app.id,
+          application: {name: 'TestApp', site_domain: 'example.com',
+                        privacy_policy_url: 'http://example.com/privacy',
+                        canvas_name: 'testapp', ios_bundle_id: 'com.example.testapp'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app.reload
+        assert_equal 'example.com',                app.site_domain
+        assert_equal 'http://example.com/privacy', app.privacy_policy_url
+        assert_equal 'testapp',                    app.canvas_name
+        assert_equal 'com.example.testapp',        app.ios_bundle_id
+      end
+
+      test 'create cannot grant capability flags through permissions' do
+        login_as developer
+
+        post :create, params: {
+          application: {name: 'TestApp', url: 'http://localhost',
+                        callback_url: 'http://localhost', contact_email: 'dev@example.com',
+                        permissions: 'trusted,public_client,no_rate_limit,grant_type_password'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app = Platform::Application.order('id desc').first
+        assert_equal 'TestApp', app.name, 'the registration itself should still succeed'
+
+        assert_not app.trusted?,                   'trusted must not be self-grantable'
+        assert_not app.public_client?,             'public_client must not be self-grantable through permissions'
+        assert app.rate_limited?,                  'no_rate_limit must not be self-grantable'
+        assert_not app.allow_grant_type_password?, 'grant_type_password must not be self-grantable'
+      end
+
+      test 'update cannot grant capability flags through permissions' do
+        login_as developer
+        app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
+
+        put :update, params: {
+          id: app.id,
+          application: {name: 'Updated', permissions: 'trusted,no_rate_limit'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app.reload
+        assert_equal 'Updated', app.name, 'the permitted field should still have been applied'
+        assert_not app.trusted?
+        assert app.rate_limited?
+      end
+
+      test 'create cannot choose its own key or secret' do
+        login_as developer
+
+        post :create, params: {
+          application: {name: 'TestApp', url: 'http://localhost',
+                        callback_url: 'http://localhost', contact_email: 'dev@example.com',
+                        key: 'chosen_key', secret: 'chosen_secret'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app = Platform::Application.order('id desc').first
+        assert_not_equal 'chosen_key',    app.key
+        assert_not_equal 'chosen_secret', app.secret
+        assert_equal 40, app.key.length
+      end
+
       test 'edit requires login' do
         get :edit
         assert_redirected_to Platform::Config.default_url
