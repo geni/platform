@@ -45,7 +45,7 @@ Geni.api('/profile',function(r) {
 <br><br>
 <div id="profile_data"></div>
 
-<% javascript_tag do %>
+<script type="text/javascript">
   document.getElementById('connect_btn').addEventListener('click', function(){
     Geni.Auth.connect();
   })
@@ -79,4 +79,4 @@ Geni.api('/profile',function(r) {
   Geni.Event.bind('log',function(args) {
     document.getElementById('debug').innerHTML += "<li>" + args + "</li>";
   })
-<% end %>
+</script>

@@ -84,9 +84,9 @@
 		<table style="width:100%">
 			<tr>
 				<td style="width:220px;">
-					<% form_tag({:action => :index}, :method => :get) do %>
+					<%= form_tag({:action => :index}, :method => :get) %>
 					 <%=text_field_tag(:search, params[:search], :style => "width:195px", :label => "Search Apps")%>
-					<% end %>
+					</form>
 					<div style="border: 1px dotted #ccc; padding-top:10px; margin-top:10px; margin-bottom:15px; background: #f9f8f7; vertical-align:top; width:200px;">
 	          <% @categories.each do |cat| %>
 	            <% if cat == @category %>
@@ -137,12 +137,12 @@
 </div>
 
 
-<% javascript_tag do %>
+<script type="text/javascript">
 	function goPage(module, page) {
 		if (page == "") return;
 		Platform.Utils.update(module, "/platform/apps/paginate_module", {
 			 parameters: {module:module, page:page, search:"<%=params[:search]%>", cat_id:"<%=@category ? @category.id : ''%>"}
 		});
 	}
-<% end %>
+</script>
 <%= render :partial => "/platform/common/footer" %>

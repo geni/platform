@@ -26,7 +26,7 @@
   </p>
 </div>
 
-<% javascript_tag do %>
+<script type="text/javascript">
   (function () {
     var fragment = (window.location.hash || '').replace(/^#/, '');
     var fields   = {};
@@ -54,4 +54,4 @@
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   })();
-<% end %>
+</script>

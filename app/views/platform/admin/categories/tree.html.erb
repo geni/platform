@@ -30,7 +30,7 @@
 
 		</STYLE>
 
-  <% javascript_tag do %>
+  <script type="text/javascript">
 		var selectedCategoryId = '<%= @category.id %>';
 		var selectedCategoryName = '<%= @category.name %>';
 
@@ -48,17 +48,17 @@
 
 		<%= generate_categories_javascript(@root) %>
 
-  <% end %>
+  </script>
 
 	</head>
 	<body topmargin=0>
 		<A style="font-size:7pt;text-decoration:none;color:silver;visibility:hidden;" href="http://www.treemenu.net/" target=_blank>Javascript Tree Menu</A>
 
-    <% javascript_tag do %>
+    <script type="text/javascript">
 		  initializeDocument();
 
 			top.openSubCategory(selectedCategoryId, selectedCategoryName);
-    <% end %>
+    </script>
 	</body>
 </html>
 

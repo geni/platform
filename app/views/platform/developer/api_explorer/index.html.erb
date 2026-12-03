@@ -43,11 +43,11 @@
 					</td>
 					<td><%=text_field_tag(:access_token, "", :style=>"width:95%;", :placeholder => "Paste an access token or click on the 'Get Access Token' button to generate one.")%> &nbsp;
 					  <%=link_to_function("X", "clearAccessToken()")%>
-            <% javascript_tag do %>
+            <script type="text/javascript">
               function clearAccessToken() {
                 Platform.element('access_token').value = '';
               }
-            <% end %>
+            </script>
 					</td>
 					<td style="width:150px; text-align:right;">
 						<%= link_to_function(trl('Get Access Token', 'Client application action label'), "getAccessToken()", :class=>'button super blue medium') %>
@@ -74,12 +74,12 @@
 				<td style="padding-left:5px;text-align:right;">
           <%= link_to_function(trl('Submit', 'Client application action label'), "clearHistoryAndSubmitRequest();", :class=>'button super blue medium') %>
 				</td>
-        <% javascript_tag do %>
+        <script type="text/javascript">
           function clearHistoryAndSubmitRequest() {
             api_history_index = -1;
             submitRequest();
           }
-        <% end %>
+        </script>
   		</tr>
 			<tr>
 				<td></td><td></td>
@@ -142,7 +142,7 @@
   </div>
 </div>
 
-<% javascript_tag do %>
+<script type="text/javascript">
   Platform.Utils.addEvent(window, 'load', function() {
     initApiExplorer('<%=Platform::Config.api_explorer_app_id%>', '<%=Platform::Config.site_base_url%>', '/api', '<%=@api_history%>');
     <% params.each do |key, value| %>
@@ -154,6 +154,6 @@
     Platform.element("api_version").value = "<%= h(params['api_version']) %>";
     <% end %>
   });
-<% end %>
+</script>
 
 <%= render :partial => "/platform/developer/common/footer" %>

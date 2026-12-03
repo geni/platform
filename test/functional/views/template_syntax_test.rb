@@ -6,8 +6,8 @@ require_relative '../../test_helper'
 # behind a route a functional test can reach -- some are lightboxes loaded over XHR, some belong to
 # controllers the host application routes itself, and some are only reachable with fixtures that
 # cost more to build than the coverage is worth.  Those are exactly the templates where a mistake
-# survives longest, and ERB that does not compile is the kind of mistake a reader does not see:
-# four templates in here had been unrenderable for years.
+# survives longest, and both checks below look for the kind a reader does not see: ERB that does
+# not compile, and ERB that compiles and then silently renders nothing.
 class TemplateSyntaxTest < ActiveSupport::TestCase
 
   TEMPLATE_ROOT = File.expand_path('../../../app/views', File.dirname(__FILE__))
@@ -37,6 +37,18 @@ class TemplateSyntaxTest < ActiveSupport::TestCase
     end
   end
 
+  # Helpers that return their output rather than writing it to the buffer, which makes them unsafe
+  # to open with a non-output tag.
+  #
+  # form_for is deliberately absent on this branch.  Rails 2.3's form_for writes to the output
+  # buffer and yields, so <% form_for ... do %> is the correct spelling here -- and the output
+  # spelling is not even available, because the stdlib ERB this version compiles with parenthesizes
+  # an output tag's expression.  The Rails 3.1 branch adds form_for to this list, which is the
+  # version that broke it.
+  BUFFER_UNSAFE_HELPERS = %w[form_tag javascript_tag content_tag field_set_tag].freeze
+
+  BLOCK_TAG = /<%(?!=|#|%)-?\s*([A-Za-z_][A-Za-z_0-9]*)\b[^%]*?\bdo\s*(\|[^|]*\|)?\s*-?%>/
+
   test 'every template compiles' do
     assert templates.length > 50, "found only #{templates.length} templates; the glob is wrong"
 
@@ -60,6 +72,26 @@ class TemplateSyntaxTest < ActiveSupport::TestCase
     end
 
     assert_equal [], failures, "templates that do not compile:\n  #{failures.join("\n  ")}"
+  end
+
+  # The bug this guards against is invisible in the template and invisible in the response: a
+  # helper opened with <% rather than <%= has its whole block discarded from Rails 3.1 on, so the
+  # page renders without its form -- no fields, no submit button -- and still answers 200.  That
+  # took out the OAuth consent screen, both device-grant pages and the entire help sidebar before
+  # anybody noticed, because no test rendered any of them.
+  test 'no template opens a buffer-unsafe helper with a non-output tag' do
+    failures = []
+
+    templates.each do |path|
+      File.read(path).each_line.each_with_index do |line, index|
+        next unless (match = BLOCK_TAG.match(line))
+        next unless BUFFER_UNSAFE_HELPERS.include?(match[1])
+        failures << "#{relative(path)}:#{index + 1}: <% #{match[1]} ... do %> discards its block; " \
+                    "call it without a block and close the element by hand"
+      end
+    end
+
+    assert_equal [], failures, "templates that would render nothing:\n  #{failures.join("\n  ")}"
   end
 
 private
