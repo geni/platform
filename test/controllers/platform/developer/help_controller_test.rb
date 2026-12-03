@@ -71,6 +71,26 @@ class Platform::Developer::HelpControllerTest < Platform::ControllerTestCase
 
   # A leading slash leaves an empty first element behind when the path is split, which the action
   # drops before looking the object up.
+  # A host application's reference yml may put tr8n_params alongside a description, so that a
+  # count or a limit it configures elsewhere appears in the prose rather than being written out
+  # twice.  The page used to pass the description to tr() with no parameters at all, so a host
+  # that did this got the braces rendered to the reader.
+  test 'api interpolates the tr8n_params a description names' do
+    Platform::Config.stubs(:api_reference).returns(HashWithIndifferentAccess.new(
+      'profile' => {
+        'path'        => '/profile',
+        'description' => 'Returns up to {count} relatives',
+        'tr8n_params' => {'count' => 25},
+        'actions'     => {},
+      }
+    ))
+
+    get :api, params: {path: '/profile'}
+    assert_response :success
+    assert_match 'Returns up to 25 relatives', response.body
+    assert_no_match(/\{count\}/, response.body)
+  end
+
   test 'api documents an object named without a leading slash' do
     stub_reference
 

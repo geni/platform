@@ -278,7 +278,7 @@
   </p>
   <h3><%=tr("Example") %></h3>
   <div class="code_snippet">
-      https://<%=Platform::Config.site_base_url %>/platform/oauth/authorize?client_id=YOUR_APP_KEY&redirect_uri=YOUR_URL<%=platform_documentation_scope_example_tag%>
+      https://<%=Platform::Config.site_base_url %>/platform/oauth/authorize?client_id=<span class="code_snippet_value">YOUR_APP_KEY</span>&redirect_uri=<span class="code_snippet_value">YOUR_URL</span><%=platform_documentation_scope_example_tag%>
   </div>	
 	
   <h3><%=tr("Returned Fields") %></h3>
@@ -382,6 +382,20 @@
     <%=tr("Return fields will vary based on the flow and the request parameters.")%>
     <%=tr("See the flow you are interested in from the list above.")%>
   </p>  
+
+  <h2><%=tr("Authorized API Calls")%></h2>
+  <p>
+    <%=tr("Once you have obtained an access token, you can make API calls on behalf of the user who authorized your application (or on behalf of your application, in the case of the App Login flow).")%>
+    <%=tr("The access token should be passed with each API call you make, either as a query parameter or in the Authorization HTTP header.")%>
+    <%=tr("The HTTP header is recommended to avoid exposure to proxies and logs, and should be formatted as follows:")%>
+    <div class="code_snippet">
+        Authorization: Bearer <span class="code_snippet_value">ACCESS_TOKEN</span>
+    </div>
+  </p>
+
+  <p>
+    <%=tr("In addition to the calls detailed in the API REFERENCE section to the left, there are several OAuth-specific APIs you can use to manage tokens:")%>
+  </p>
 
   <h2><%=tr("Validate Token API")%></h2>
   <p>
