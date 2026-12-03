@@ -92,6 +92,65 @@ module Platform
       return image_tag("platform/images/accept.png", style: "vertical-align:top;height:10px;", title: trl("This API has been updated")) if api[:status] == 'updated'
     end
 
+    #########################################################
+    # What the documentation says about scopes, which depends on whether this installation has
+    # any.
+    #
+    # trl rather than tr, matching the helpers above: this is plain prose with no Tr8n
+    # decorations, so it needs no markup and survives being escaped.
+    #########################################################
+
+    # The scope catalog a developer may request from, loaded once per request.
+    #
+    # Shared by the predicate below and by the scopes page itself, so a page that both tests
+    # whether scopes exist and lists them does not go to the database twice.
+    def platform_developer_scopes
+      @platform_developer_scopes ||= Platform::Config.enable_scopes? ? Platform::Scope.developer_options : []
+    end
+
+    # Does this installation actually offer scopes to developers?
+    #
+    # Both halves are needed, and testing only Platform::Config.enable_scopes? is wrong in a
+    # reachable state.  An administrator can turn the switch on before anybody populates
+    # platform_scopes through the admin screens, and in that window the documentation would claim
+    # scopes exist, the navigation would offer a page with an empty table, and the example URLs
+    # would emit a bare "&scope=" with nothing after it.  What a developer can actually ask for is
+    # the catalog, not the switch.
+    def platform_scopes_defined?
+      not platform_developer_scopes.empty?
+    end
+
+    # The description cell for the scope request parameter.
+    def platform_documentation_scope_parameter_tag
+      return trl("A comma delimited list of the scopes your application needs.") + " " +
+             trl("Omit it to receive the default scope for your application.") if platform_scopes_defined?
+
+      trl("The {site_title} API does not currently define any scopes, so this parameter has no effect: an access token carries whatever access its user authorized your application for.", "", site_title: Platform::Config.site_title) + " " +
+      trl("It is still accepted, and the scope actually granted is returned with the token, so read that rather than assuming.")
+    end
+
+    # The description cell for the scope field in a token or code response.
+    def platform_documentation_scope_response_tag
+      return trl("The scope that was actually granted, which may be narrower than the one you asked for.") if platform_scopes_defined?
+
+      trl("The scope that was granted.  The {site_title} API does not currently define any scopes, so this is the default scope and means full access to whatever its user authorized.", "", site_title: Platform::Config.site_title)
+    end
+
+    # The scope fragment for an example URL, or nothing.
+    #
+    # The examples used to carry invented keywords -- scope=read_profile,write_profile -- which no
+    # host application has ever defined.  A copy-pasteable example asking for a scope that does
+    # not exist is the most directly misleading form this can take, so while no scopes are defined
+    # the parameter simply is not in the example.
+    def platform_documentation_scope_example_tag(keywords = nil)
+      return "" unless platform_scopes_defined?
+
+      keywords ||= platform_developer_scopes.collect { |scope| scope.keyword }.first(2).join(",")
+      return "" if keywords.blank?
+
+      "&scope=#{keywords}"
+    end
+
     def platform_scripts_tag(opts = {})
       render(partial: '/platform/common/scripts', locals: {opts: opts})
     end

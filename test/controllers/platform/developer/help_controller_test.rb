@@ -110,7 +110,92 @@ class Platform::Developer::HelpControllerTest < Platform::ControllerTestCase
     assert_equal '/profile', assigned(:api)[:path]
   end
 
+  #########################################################
+  # Scopes
+  #
+  # The documentation has to be right in three states, because what is true about scopes is host
+  # configuration rather than anything this gem decides: the switch off, the switch on with a
+  # populated catalog, and the switch on with an empty one.
+  #########################################################
+
+  test 'the scopes page says so when no scopes are defined' do
+    get :scopes
+    assert_response :success
+    assert_match 'does not currently define any scopes', response.body
+    assert_no_match(/Available scopes/, response.body)
+  end
+
+  test 'the navigation offers no scopes link when no scopes are defined' do
+    get :oauth_intro
+    assert_no_match(/help\/scopes/, response.body)
+  end
+
+  test 'the scopes page lists the catalog when scopes are defined' do
+    with_scopes('user_photos' => 'Access the photos you have uploaded.') do
+      get :scopes
+      assert_response :success
+      assert_match 'Available scopes', response.body
+      assert_match 'user_photos', response.body
+      assert_match 'Access the photos you have uploaded.', response.body
+      assert_no_match(/does not currently define any scopes/, response.body)
+    end
+  end
+
+  test 'the navigation offers the scopes link when scopes are defined' do
+    with_scopes('user_photos' => 'Access the photos you have uploaded.') do
+      get :oauth_intro
+      assert_match 'help/scopes', response.body
+    end
+  end
+
+  test 'the example urls name a real scope when scopes are defined' do
+    with_scopes('user_photos' => 'Access the photos you have uploaded.') do
+      get :oauth_intro
+      assert_match 'scope=user_photos', response.body
+    end
+  end
+
+  # The gap that testing Platform::Config.enable_scopes? alone left open.  An administrator can
+  # turn the switch on before populating platform_scopes, and in that window the pages used to
+  # claim scopes existed and the example URLs emitted a bare "&scope=" with nothing after it.
+  test 'an enabled switch with an empty catalog reads as no scopes at all' do
+    with_scopes({}) do
+      get :scopes
+      assert_response :success
+      assert_match 'does not currently define any scopes', response.body
+      assert_no_match(/Available scopes/, response.body)
+
+      get :oauth_intro
+      assert_response :success
+      assert_no_match(/&scope=/, response.body)
+      assert_no_match(/help\/scopes/, response.body)
+      assert_match 'does not currently define any scopes', response.body
+    end
+  end
+
 private
+
+  # Turn the scope system on with exactly the catalog the test names.
+  #
+  # Clearing the table first, because the test database is seeded with the default scopes by
+  # Platform::Config.init_default_scopes.  Leaving those in place made the empty-catalog case
+  # untestable and made the example URLs pick a seeded keyword rather than the one under test.
+  # The rows come back with the transaction around each test; the config switch does not, so that
+  # is restored by hand.
+  def with_scopes(scopes)
+    original = Platform::Config.config[:enable_scopes]
+    Platform::Config.config[:enable_scopes] = true
+
+    Platform::Scope.delete_all
+
+    scopes.each_with_index do |(keyword, description), index|
+      Platform::Scope.create!(keyword: keyword, description: description, position: index)
+    end
+
+    yield
+  ensure
+    Platform::Config.config[:enable_scopes] = original
+  end
 
   # The API reference is host configuration -- a directory of yml files under
   # Platform::Config.api[:config_path], naming the host's own API objects -- so the gem ships

@@ -208,7 +208,7 @@
               </td>
               <td>
                   <%=tr("A comma delimited list of permissions that the application needs.") %>
-                  <%=tr("By default the scope is set to a full data access.") %>
+                  <%=platform_documentation_scope_parameter_tag%>
               </td>
               <td>
                   false
@@ -264,7 +264,7 @@
   </p>
   <h3><%=tr("Example") %></h3>
   <div class="code_snippet">
-      https://<%=Platform::Config.site_base_url %>/platform/oauth/authorize?client_id=YOUR_APP_KEY&redirect_uri=YOUR_URL
+      https://<%=Platform::Config.site_base_url %>/platform/oauth/authorize?client_id=YOUR_APP_KEY&redirect_uri=YOUR_URL<%=platform_documentation_scope_example_tag%>
   </div>	
 	
   <h3><%=tr("Returned Fields") %></h3>
