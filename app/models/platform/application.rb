@@ -316,6 +316,35 @@ module Platform
       has_permission?(:public_client)
     end
 
+    # Require PKCE of this application unconditionally, outside the :pkce enforcement switch.
+    #
+    # Set together with :public_client when a developer declares the client type themselves on the
+    # registration form.  Declaring yourself public removes the client_secret requirement, and PKCE
+    # is what is supposed to replace it -- but #verify_pkce! routes the "public client sent no
+    # code_challenge" case through #oauth_violation!, which only logs while
+    # Registry.oauth.enforce.pkce is off.  So a self-declared public client would otherwise have
+    # neither credential: an intercepted authorization code would be redeemable by whoever
+    # intercepted it, and the cost would fall on that application's users rather than on the
+    # developer who ticked the box.
+    #
+    # A separate flag rather than making PKCE unconditional for every public client, because the
+    # staging switch exists to avoid breaking clients that already work.  An application an admin
+    # flagged public before this existed may be mid-integration and not sending a challenge yet;
+    # one that declares itself public on the form today has no working PKCE-less history to
+    # protect, so enforcing immediately there breaks nobody.
+    def pkce_required(value=true)
+      set_permission(:pkce_required, value)
+    end
+
+    def pkce_required!(value=true)
+      pkce_required(value)
+      save!
+    end
+
+    def pkce_required?
+      has_permission?(:pkce_required)
+    end
+
     # Ticket 19135
     def allow_grant_type_password(value=true)
       set_permission(:grant_type_password, value)
@@ -716,7 +745,8 @@ module Platform
     # Naming them here is the fix; that union is gone.
     def self.permissions
       [:no_rate_limit, :grant_type_password, :unlimited_models, :add_without_premium, :trusted,
-       :tos_required, :public_client, :allow_iframe, :sendgrid_callback, :skip_exception_logging]
+       :tos_required, :public_client, :pkce_required, :allow_iframe, :sendgrid_callback,
+       :skip_exception_logging]
     end
 
     def icon_url

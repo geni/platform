@@ -742,6 +742,43 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
   end
 
   ##########################################################################
+  #### PKCE for an application that declared itself a public client
+  ####
+  #### Declaring public buys an exemption from client_secret, and PKCE is what pays for it.  The
+  #### "public client sent no code_challenge" case normally goes through #oauth_violation!, which
+  #### only logs while the pkce switch is off -- so without :pkce_required a self-declared public
+  #### client would present neither credential.
+  ##########################################################################
+
+  test 'a self-declared public client cannot exchange a code issued without a challenge' do
+    assert_not Platform::Config.oauth_enforce?(:pkce),
+               'this test is only meaningful while the pkce switch is off'
+
+    app.public_client
+    app.pkce_required
+    app.save!
+    code = app.create_request_token(user, app.callback_url)
+
+    post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
+                                  code: code.code, redirect_uri: app.callback_url}
+    assert_response :bad_request
+    assert_match 'code_challenge is required', @response.body
+  end
+
+  # The staging switch still governs an application an admin flagged public before client type was
+  # self-declared: it may be mid-integration, and breaking it is what the switch prevents.
+  test 'an admin-flagged public client without pkce_required is still only logged' do
+    app.public_client
+    app.save!
+    code = app.create_request_token(user, app.callback_url)
+
+    post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
+                                  code: code.code, redirect_uri: app.callback_url}
+    assert_response :success
+    assert JSON.parse(@response.body)['access_token'].present?
+  end
+
+  ##########################################################################
   #### request_token -- grant_type=refresh_token
   ##########################################################################
 

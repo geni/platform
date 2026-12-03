@@ -47,6 +47,10 @@ module Platform
       # lifts the rate limit, :grant_type_password turns on a flow the help pages promise is
       # reviewed by hand.
       #
+      # Client type is deliberately not in this list even though the form now offers it: it writes
+      # #permissions, so it goes through #apply_client_type! and the model's own writer instead of
+      # riding in on a mass assignment.
+      #
       # Kept as one list used by #create, #update and #version, because all three take the same
       # form.
       PERMITTED_APPLICATION_PARAMS = [
@@ -83,6 +87,8 @@ module Platform
       def create
         if verified_request?
           if application.save
+            apply_client_type!(application)
+
             application.store_icon(params[:new_icon]) unless params[:new_icon].blank?
             application.store_logo(params[:new_logo]) unless params[:new_logo].blank?
 
@@ -114,6 +120,8 @@ module Platform
 
         if request.post? and verified_request?
           app = Platform::Application.create(application_params.merge(developer: Platform::Config.current_developer))
+          apply_client_type!(app)
+
           if params[:new_icon].blank?
             app.update(icon_id: old_app.icon_id)
           else
@@ -139,6 +147,8 @@ module Platform
       def update
         if (request.put? or request.post?) and verified_request?
           if application.update(application_params)
+            apply_client_type!(application)
+
             application.store_icon(params[:new_icon]) unless params[:new_icon].blank?
             application.store_logo(params[:new_logo]) unless params[:new_logo].blank?
 
@@ -247,6 +257,39 @@ module Platform
         end
 
         permitted
+      end
+
+      # Client type is the developer's own declaration, not something we grant.
+      #
+      # RFC 6749 section 2.1: a client that cannot keep a secret is public, and that is a fact
+      # about where the application runs, which the developer knows and we do not.  Google,
+      # GitHub, Okta and Auth0 all have the developer choose it at registration.
+      #
+      # Declaring it buys an exemption from client_secret and costs an unconditional PKCE
+      # requirement -- both flags move together, which is what stops the declaration from being a
+      # free downgrade.  Clearing it drops both.  Nothing else in
+      # Platform::Application.permissions is reachable from here: :trusted, :no_rate_limit and
+      # :grant_type_password stay admin-only.
+      def apply_client_type!(app)
+        return unless app and app.errors.empty?
+
+        declared = params[:public_client].to_s == '1'
+
+        # Nothing to do when the declaration already matches, which is also what grandfathers an
+        # application an admin flagged public before this field existed: the form renders its box
+        # already checked, so re-saving does not quietly add :pkce_required and start rejecting
+        # the exchanges it is making today.  Unchecking and re-checking does opt in, which is the
+        # developer's own action rather than a side effect of editing an unrelated field.
+        return if declared == app.public_client?
+
+        app.public_client(declared)
+        app.pkce_required(declared)
+        app.save!
+
+        Platform::Logger.info(
+          "APP_CLIENT_TYPE app=#{app.id} public_client=#{declared ? 'yes' : 'no'} " \
+          "pkce_required=#{declared ? 'yes' : 'no'}"
+        )
       end
 
       def prepare_form

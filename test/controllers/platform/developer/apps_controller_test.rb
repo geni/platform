@@ -243,6 +243,107 @@ module Platform
         assert_equal 40, app.key.length
       end
 
+      ##########################################################################
+      #### Client type, which the developer declares
+      ##########################################################################
+
+      test 'a developer can declare the application a public client' do
+        login_as developer
+
+        post :create, params: {
+          application: {name: 'TestApp', url: 'http://localhost',
+                        callback_url: 'http://localhost', contact_email: 'dev@example.com'},
+          public_client: '1',
+          authenticity_token: form_authenticity_token
+        }
+
+        app = Platform::Application.order('id desc').first
+        assert app.public_client?, 'the declaration should have been recorded'
+
+        # The trade: no client_secret required, PKCE required unconditionally in exchange.
+        assert app.pkce_required?, 'declaring public must also require PKCE'
+      end
+
+      test 'an application is confidential unless it declares otherwise' do
+        login_as developer
+
+        post :create, params: {
+          application: {name: 'TestApp', url: 'http://localhost',
+                        callback_url: 'http://localhost', contact_email: 'dev@example.com'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app = Platform::Application.order('id desc').first
+        assert_not app.public_client?
+        assert_not app.pkce_required?
+      end
+
+      test 'clearing the client type drops both flags' do
+        login_as developer
+        app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
+        app.public_client
+        app.pkce_required
+        app.save!
+
+        put :update, params: {
+          id: app.id,
+          application: {name: 'TestApp'},
+          authenticity_token: form_authenticity_token
+        }
+
+        app.reload
+        assert_not app.public_client?, 'unchecking should clear the declaration'
+        assert_not app.pkce_required?, 'and should clear the PKCE requirement with it'
+      end
+
+      # Declaring a client type must not become a back door to the admin-only flags.
+      test 'declaring the client type leaves other flags alone' do
+        login_as developer
+        app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
+        app.trusted
+        app.save!
+
+        put :update, params: {
+          id: app.id,
+          application: {name: 'TestApp'},
+          public_client: '1',
+          authenticity_token: form_authenticity_token
+        }
+
+        app.reload
+        assert app.public_client?
+        assert app.trusted?, 'an admin-granted flag must survive a client type change'
+      end
+
+      # An admin flagged these public before the form had the field, and they may be
+      # mid-integration and not sending a challenge yet.  Editing an unrelated field must not
+      # quietly start requiring PKCE of them.
+      test 'an application an admin flagged public is not newly held to PKCE' do
+        login_as developer
+        app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
+        app.public_client
+        app.save!
+
+        put :update, params: {
+          id: app.id,
+          application: {name: 'Updated', public_client: nil},
+          public_client: '1',
+          authenticity_token: form_authenticity_token
+        }
+
+        app.reload
+        assert_equal 'Updated', app.name
+        assert app.public_client?,     'the flag the admin set should still be there'
+        assert_not app.pkce_required?, 'and re-saving the form should not have added the requirement'
+      end
+
+      test 'the registration form offers the client type' do
+        login_as developer
+        get :new
+
+        assert_select 'input[type=checkbox][name=public_client]', 1
+      end
+
       test 'edit requires login' do
         get :edit
         assert_redirected_to Platform::Config.default_url
