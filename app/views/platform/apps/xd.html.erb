@@ -1,11 +1,11 @@
 <html>
   <body>
-    <% javascript_tag do %>
+    <script type="text/javascript">
 	      function processCallback() {
           <%= ("parent.parent.resizeFrame(" + h(params[:height]) + ");") if params[:method] == 'resizeFrame' %>
 	      }
 
         document.addEventListener("DOMContentLoaded", processCallback);
-    <% end %>
+    </script>
   </body>
 </html>
