@@ -26,7 +26,7 @@
       <div class="strong field_hd txt_r h4"><%=tr('Gender:') %></div>
       <div class="strong" style="padding-top:8px;">
         &nbsp; <%=radio_button_tag(:gender, "male", params[:gender] == 'male')%> <%=tr('Male', 'Gender') %>
-        &nbsp; <%=radio_button_tag(:gender, "male", params[:gender] == 'female')%> <%=tr('Female', 'Gender') %>
+        &nbsp; <%=radio_button_tag(:gender, "female", params[:gender] == 'female')%> <%=tr('Female', 'Gender') %>
         &nbsp; <%=radio_button_tag(:gender, "unknown", params[:gender] == 'unknown')%> <%=tr('Unknown', 'Gender') %>
       </div>
     </div>
