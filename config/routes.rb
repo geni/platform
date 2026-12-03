@@ -14,7 +14,10 @@ Platform::Engine.routes.draw do
     end
   end
 
-  [:apps, :blog, :dashboard, :forum, :help, :issues, :registration, :resources].each do |ctrl|
+  # :info is here because Platform::Developer::InfoController exists and the dashboard links to
+  # it; without a route the dashboard could not even generate the link.  :issues is in this list
+  # and has no controller, which is harmless -- a route only answers if something implements it.
+  [:apps, :blog, :dashboard, :forum, :help, :info, :issues, :registration, :resources].each do |ctrl|
     controller "platform/developer/#{ctrl}" do
       match "/developer/#{ctrl}(/:action(/:id))", :via => [:get, :post, :put, :delete]
     end
