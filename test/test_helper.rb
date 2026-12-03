@@ -97,6 +97,20 @@ private
   def form_authenticity_token
     session[:_csrf_token] ||= ActiveSupport::SecureRandom.base64(32)
   end
+
+  # Is there a form element on the page -- an opening tag, and a closing tag after it?
+  #
+  # Both, because a half-rendered form is a real failure mode in these templates: they close the
+  # form by hand, with a literal </form> after a form_tag called without a block.  That shape
+  # exists because the block form is Rails 2.3 syntax -- the helper wrote to the output buffer
+  # and yielded, so a non-output tag was free -- and from Rails 3.1 the helper returns its output
+  # and the tag discards it, block contents and all.  A page that lost its form that way still
+  # renders its heading and still answers 200, so the form element is the thing to assert on.
+  def platform_form_rendered?(body, id = nil)
+    opening = id ? /<form[^>]*\bid="#{Regexp.escape(id)}"/ : /<form\b/
+    return false unless (match = body.match(opening))
+    not body.index('</form>', match.end(0)).nil?
+  end
 end
 
 class Object
