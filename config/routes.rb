@@ -195,6 +195,13 @@ Platform::Engine.routes.draw do
     match :authorize,        via: [:get, :post]
     get   :authorize_web
     match :request_token,    via: [:get, :post]
+    # RFC 8628.  #device_authorization is the endpoint a device posts to for its code pair, and
+    # #device is the page a person types the user code into -- so the flow needs both, and had
+    # neither: the catch-all at the bottom of this file was answering each of them with the
+    # not-found page.  GET is routed as well as POST because #device_authorization answers a GET
+    # with invalid_request, which is the protocol's own answer and better than a routing error.
+    match :device_authorization, via: [:get, :post]
+    match :device,               via: [:get, :post]
     match :token,            via: [:get, :post]
     match :validate_token,   via: [:get, :post]
     match :invalidate_token, via: [:get, :post]

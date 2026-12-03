@@ -967,6 +967,116 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
     assert_match 'unsupported_grant_type', @response.body
   end
 
+  ##########################################################################
+  #### The device authorization grant, RFC 8628
+  ####
+  #### The status codes are the point of most of these.  Section 3.5 hands its four polling
+  #### errors to RFC 6749 section 5.2, which makes them 400s -- including authorization_pending,
+  #### which is the expected answer for most of a device authorization rather than a failure.
+  #### They used to fall through to a 200, so a client that branched on the HTTP status saw
+  #### every poll succeed.
+  ##########################################################################
+
+  DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code'.freeze
+
+  test 'device_authorization returns a code pair the client can poll with' do
+    post :device_authorization, params: {client_id: app.key}
+    assert_response :success
+
+    result = JSON.parse(@response.body)
+
+    assert result['device_code'].present?, "no device_code in #{@response.body}"
+    assert result['user_code'].present?,   "no user_code in #{@response.body}"
+    assert result['verification_uri'].present?
+    assert_operator result['expires_in'].to_i, :>, 0
+    assert_equal Platform::Config.oauth_device_poll_interval, result['interval']
+
+    # The device_code is presentable and the user_code is the formatted one, not the stored form.
+    assert_not_nil Platform::Oauth::DeviceCode.find_by_presented_token(result['device_code'])
+    assert_match(/-/, result['user_code'])
+  end
+
+  test 'device_authorization requires POST' do
+    get :device_authorization, params: {client_id: app.key}
+    assert_response :bad_request
+    assert_equal 'invalid_request', JSON.parse(@response.body)['error']
+  end
+
+  test 'polling before the user approves is authorization_pending, and a 400' do
+    code = app.create_device_code
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: code.device_code}
+
+    assert_response :bad_request
+    assert_equal 'authorization_pending', JSON.parse(@response.body)['error']
+  end
+
+  test 'polling after the user approves returns a token' do
+    code = app.create_device_code
+    code.user = user
+    code.authorize!
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: code.device_code}
+
+    assert_response :success
+    result = JSON.parse(@response.body)
+
+    assert result['access_token'].present?,  "no access token in #{@response.body}"
+    assert result['refresh_token'].present?, "no refresh token in #{@response.body}"
+    assert_operator result['expires_in'].to_i, :>, 0
+  end
+
+  test 'polling a denied code is access_denied, and a 400' do
+    code = app.create_device_code
+    code.invalidate!
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: code.device_code}
+
+    assert_response :bad_request
+    assert_equal 'access_denied', JSON.parse(@response.body)['error']
+  end
+
+  test 'polling an expired code is expired_token, and a 400' do
+    code = app.create_device_code
+    code.update!(valid_to: 1.minute.ago)
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: code.device_code}
+
+    assert_response :bad_request
+    assert_equal 'expired_token', JSON.parse(@response.body)['error']
+  end
+
+  # The replay check runs before the denied check, because the exchange both records exchanged_at
+  # and invalidates the row -- so a consumed code is also an invalidated one, and answering
+  # access_denied here would tell a client the user had refused a request they in fact approved.
+  test 'presenting an exchanged code again is invalid_grant, not access_denied' do
+    code = app.create_device_code
+    code.user = user
+    code.authorize!
+    presented = code.device_code
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: presented}
+    assert_response :success
+
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key,
+                                  device_code: presented}
+
+    assert_response :bad_request
+    assert_equal 'invalid_grant', JSON.parse(@response.body)['error']
+  end
+
+  test 'polling without a device_code is invalid_request' do
+    post :request_token, params: {grant_type: DEVICE_GRANT, client_id: app.key}
+
+    assert_response :bad_request
+    assert_equal 'invalid_request', JSON.parse(@response.body)['error']
+  end
+
   # The device grant is the one grant_type whose name is not a legal method suffix, so it is the
   # one that cannot be dispatched by interpolation.  RFC 8628 section 3.4 defines this spelling
   # and no other, so a conformant client sends exactly this -- and nothing else here would notice
