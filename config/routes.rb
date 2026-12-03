@@ -51,7 +51,7 @@ if defined?(PlatformGem::Application)
       match "/platform/#{ctrl}/:action" => "platform/#{ctrl}#:action", :via => [:get, :post]
     end
 
-    [:apps, :blog, :dashboard, :forum, :help, :issues, :registration, :resources].each do |ctrl|
+    [:apps, :blog, :dashboard, :forum, :help, :info, :issues, :registration, :resources].each do |ctrl|
       match "/platform/developer/#{ctrl}/:action" => "platform/developer/#{ctrl}#:action", :via => [:get, :post]
     end
 
