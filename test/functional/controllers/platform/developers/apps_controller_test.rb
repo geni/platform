@@ -2,10 +2,6 @@ require_relative '../../../../test_helper'
 
 class Platform::Developer::AppsControllerTest < ActionController::TestCase
 
-  setup do
-    @routes = Platform::Engine.routes
-  end
-
   test 'apps requires login' do
     get :index
     assert_redirected_to Platform::Config.default_url

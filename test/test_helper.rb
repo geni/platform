@@ -149,11 +149,25 @@ class Object
 
 end # class Object
 
-# Rails 3.0+ ActionController::TestCase needs @routes setup
+# ActionController::TestCase needs to be told which route set to generate against, and for a
+# controller inside this engine that is the engine's own.  The dummy application only mounts the
+# engine, so generating {:controller => "platform/login"} against Dummy::Application.routes raises
+# "No route matches" while the test case is still assembling the request -- before the action runs,
+# with nothing in the message to suggest the route set is the problem.
+#
+# Decided from the controller under test rather than written out in each file.  It used to be the
+# latter: two test files set @routes themselves and every file written afterwards failed on its
+# first request until somebody noticed the missing line.
 if defined?(Dummy::Application) && defined?(ActionController::TestCase)
   class ActionController::TestCase
     setup do
-      @routes = Dummy::Application.routes
+      controller_class = self.class.respond_to?(:controller_class) ? self.class.controller_class : nil
+
+      @routes = if defined?(Platform::Engine) && controller_class.to_s.start_with?('Platform::')
+                  Platform::Engine.routes
+                else
+                  Dummy::Application.routes
+                end
     end
   end
 end
