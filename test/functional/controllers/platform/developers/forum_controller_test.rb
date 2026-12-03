@@ -14,7 +14,7 @@ class Platform::Developer::ForumControllerTest < ActionController::TestCase
   test 'a developer forum thread renders the reply form' do
     d = developer
     login_as d
-    topic = Platform::ForumTopic.create!(:user_id => d.user.id, :topic => 'A developer question')
+    topic = Platform::ForumTopic.create!(:user => d.user, :topic => 'A developer question')
 
     get :topic, :topic_id => topic.id
 

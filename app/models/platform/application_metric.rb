@@ -23,7 +23,11 @@
 
 class Platform::ApplicationMetric < ActiveRecord::Base
   self.table_name = "platform_application_metrics"
-  
+
+  # whitelist_attributes is on, so .find_or_create's create would otherwise drop all three and
+  # store the metric against no application, in no interval, as the base class.
+  attr_accessible :application, :interval, :type
+
   belongs_to :application, :class_name => "Platform::Application"
   
   def self.find_or_create(app, interval)

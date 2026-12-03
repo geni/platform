@@ -50,7 +50,7 @@ class Platform::AppsControllerTest < ActionController::TestCase
 
   test 'a discussion thread renders the reply form' do
     login_as user
-    topic = Platform::ForumTopic.create!(:subject => app, :user_id => user.id, :topic => 'A question')
+    topic = Platform::ForumTopic.create!(:subject => app, :user => user, :topic => 'A question')
 
     get :view, :id => app.id, :sec => 'Discussions', :topic_id => topic.id
 

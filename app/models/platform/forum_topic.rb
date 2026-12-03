@@ -24,6 +24,12 @@
 class Platform::ForumTopic < ActiveRecord::Base
   self.table_name = "platform_forum_topics"
 
+  # whitelist_attributes is on, so the forum controllers' `ForumTopic.create(:subject => app,
+  # :user => current_user, :topic => params[:topic])` would otherwise drop all three and fail the
+  # NOT NULL constraint on user_id.  Starting a discussion is one of the two things this forum
+  # does.
+  attr_accessible :subject, :user, :topic
+
   belongs_to :user, :class_name => Platform::Config.user_class_name, :foreign_key => :user_id
   belongs_to :subject, :polymorphic => true
 

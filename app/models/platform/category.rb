@@ -24,6 +24,11 @@
 class Platform::Category < ActiveRecord::Base
   self.table_name = "platform_categories"
 
+  # whitelist_attributes is on, so .root's `create(:keyword => 'root', :name => 'Root')` and
+  # Config.init_default_categories would otherwise insert nameless, keywordless rows -- and .root
+  # is called on the way into the application directory, so it would do it on every request.
+  attr_accessible :parent, :parent_id, :keyword, :name, :position
+
   acts_as_tree :order => "position, name"
   has_many :application_categories, :class_name => "Platform::ApplicationCategory", :order => "position"
   has_many :applications, :class_name => "Platform::Application", :through => :application_categories

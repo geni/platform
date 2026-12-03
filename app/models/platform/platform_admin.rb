@@ -24,7 +24,13 @@
 # used only in the stand-alone mode
 class Platform::PlatformAdmin < ActiveRecord::Base
   self.table_name = "platform_admins"
-  
+
+  # whitelist_attributes is on, so PlatformUser#make_admin!'s
+  # `PlatformAdmin.create(:user => self, :level => 0)` would otherwise drop both and insert a
+  # row with a null user_id -- an admin record belonging to nobody, and a user who is still not
+  # an admin.  #admin? only asks whether the association is there, so nothing reported it.
+  attr_accessible :user, :level
+
   belongs_to :user, :class_name => "Platform::PlatformUser", :foreign_key => "user_id"
 
 end

@@ -24,6 +24,10 @@
 class Platform::ForumMessage < ActiveRecord::Base
   self.table_name = "platform_forum_messages"
 
+  # whitelist_attributes is on -- see Platform::ForumTopic.  This is the other thing the forum
+  # does: replying.
+  attr_accessible :topic, :user, :message
+
   belongs_to :user, :class_name => Platform::Config.user_class_name, :foreign_key => :user_id
   belongs_to :topic, :class_name => "Platform::ForumTopic", :foreign_key => :forum_topic_id
 
