@@ -15,7 +15,9 @@
 
   <p><%= tr('Enter the code shown by the application you are connecting.', 'Device grant instructions') %></p>
 
-  <% form_tag({:controller => '/platform/oauth', :action => :device}) do %>
+  <%# No block, and the form closed by hand: the block form of form_tag is Rails 2.3 syntax
+      whose output Rails 3.1 discards, field and all.  See _authorize_form.html.erb. %>
+  <%= form_tag({:controller => '/platform/oauth', :action => :device}) %>
     <%= text_field_tag 'user_code', nil,
                        :autocomplete  => 'off',
                        :autocapitalize => 'characters',
@@ -26,7 +28,7 @@
                                          'border:1px solid #ccc;border-radius:4px;' %>
 
     <p><%= submit_tag(tr('Continue', 'Device grant submit button'), :class => 'button super blue large') %></p>
-  <% end %>
+  </form>
 
   <p style="color:#666;font-size:13px;">
     <%= tr('The code is not case sensitive and the dash is optional.', 'Device grant code format note') %>

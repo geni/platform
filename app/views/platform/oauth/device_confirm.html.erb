@@ -19,11 +19,14 @@
            'Device grant phishing warning') %>
   </p>
 
-  <% form_tag({:controller => '/platform/oauth', :action => :device}) do %>
+  <%# No block, and the form closed by hand: the block form of form_tag is Rails 2.3 syntax
+      whose output Rails 3.1 discards, both buttons included -- which on this page means the
+      user has no way to answer at all.  See _authorize_form.html.erb. %>
+  <%= form_tag({:controller => '/platform/oauth', :action => :device}) %>
     <%= hidden_field_tag 'user_code', @device_code.user_code_for_display %>
     <%= submit_tag(tr('Allow', 'Device grant allow button'), :name => 'authorize', :value => '1',
                    :class => 'button super blue large') %>
     <%= submit_tag(tr('Do not allow', 'Device grant deny button'), :name => 'authorize', :value => '0',
                    :class => 'button large') %>
-  <% end %>
+  </form>
 </div>
