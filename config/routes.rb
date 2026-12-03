@@ -14,7 +14,7 @@ if defined?(ActionController::Routing::Routes)
       map.connect "/platform/#{ctrl}/:action", :controller => "platform/#{ctrl}"
     end
 
-    [:apps, :blog, :dashboard, :forum, :help, :issues, :registration, :resources].each do |ctrl|
+    [:apps, :blog, :dashboard, :forum, :help, :info, :issues, :registration, :resources].each do |ctrl|
       map.connect "/platform/developer/#{ctrl}/:action", :controller => "platform/developer/#{ctrl}"
     end
 
@@ -54,7 +54,11 @@ if defined?(PlatformGem::Application)
       end
     end
 
-    [:apps, :blog, :dashboard, :forum, :help, :issues, :registration, :resources].each do |ctrl|
+    # :info is routed because Platform::Developer::InfoController exists and the dashboard links
+    # to it; without a route the dashboard could not even generate the link.  :issues is in this
+    # list and has no controller, which is harmless -- a route only answers if something
+    # implements it.
+    [:apps, :blog, :dashboard, :forum, :help, :info, :issues, :registration, :resources].each do |ctrl|
       # Rails 3.1: Use explicit controller scope for proper action routing in tests
       controller "platform/developer/#{ctrl}" do
         match "/platform/developer/#{ctrl}(/:action(/:id))", :via => [:get, :post, :put, :delete]
