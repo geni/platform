@@ -12,7 +12,7 @@ gem 'will_filter', :git => 'https://github.com/geni/will_filter.git', :branch =>
 group :test do
   gem 'method_source',    :require => false
   gem 'rake'
-  gem 'simplecov'
+  gem 'simplecov', '~> 0.22' # 1.x requires Ruby >= 3.2
   # Rails 3.2 uses sqlite3 1.3.13
   gem 'sqlite3', '~> 1.3.13'
   gem 'test-unit', '3.5.7' # 3.6.x have issues with local_name
