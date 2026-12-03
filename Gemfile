@@ -16,7 +16,7 @@ gem 'will_filter', :git => 'https://github.com/geni/will_filter.git', :branch =>
 group :test do
   gem 'method_source',    :require => false
   gem 'rake'
-  gem 'simplecov'
+  gem 'simplecov', '~> 0.22' # 1.x requires Ruby >= 3.2
   # Last of the 1.3.x series, which is what Rails 3.1 works with.  The 3.0 side of the dual boot
   # needed 1.6.9 instead, which is why this used to be conditional.
   gem 'sqlite3', '~> 1.3.13'
