@@ -42,7 +42,7 @@ class Platform::AppsController < Platform::BaseController
     else
       @category = nil
       conditions = ["name like ? or description like ?", "%#{params[:search]}%", "%#{params[:search]}%"]
-      @search_apps = Platform::Application.paginate(:conditions => conditions, :page => page, :per_page => Platform::Config.searched_apps_per_page, :order => "name asc")
+      @search_apps = Platform::Application.where(conditions).order("name asc").paginate(:page => page, :per_page => Platform::Config.searched_apps_per_page)
     end
   end
 
@@ -54,8 +54,7 @@ class Platform::AppsController < Platform::BaseController
     @app = Platform::Application.find(params[:id])
     @sections = ["Info", "Reviews", "Discussions"]
     @section = params[:sec] || "Info"
-    @ratings = Platform::Rating.paginate(:conditions => ["object_type = ? and object_id = ?", @app.class.name, @app.id],
-                                          :page => page, :per_page => per_page, :order => "updated_at desc")
+    @ratings = Platform::Rating.where(["object_type = ? and object_id = ?", @app.class.name, @app.id]).order("updated_at desc").paginate(:page => page, :per_page => per_page)
 
     params[:sec] ||= 'Info'
     if params[:sec] == 'Discussions'
@@ -66,9 +65,9 @@ class Platform::AppsController < Platform::BaseController
           params[:page] += 1 unless (@topic.post_count % per_page.to_i == 0)
           params[:page] = 1 if params[:page] == 0
         end
-        @messages = Platform::ForumMessage.paginate(:all, :conditions => ["forum_topic_id = ?", @topic.id], :page => page, :per_page => per_page, :order => "created_at asc")
+        @messages = Platform::ForumMessage.where(["forum_topic_id = ?", @topic.id]).order("created_at asc").paginate(:page => page, :per_page => per_page)
       else
-        @topics = Platform::ForumTopic.paginate(:all, :conditions => ["subject_type = ? and subject_id = ?", @app.class.name, @app.id], :page => page, :per_page => per_page, :order => "created_at desc")
+        @topics = Platform::ForumTopic.where(["subject_type = ? and subject_id = ?", @app.class.name, @app.id]).order("created_at desc").paginate(:page => page, :per_page => per_page)
       end
     end
   end
@@ -84,7 +83,7 @@ class Platform::AppsController < Platform::BaseController
       render(:partial => 'apps_module', :locals => {:apps => apps, :per_row => Platform::Config.suggested_apps_per_row})
     else
       conditions = ["name like ? or description like ?", "%#{params[:search]}%", "%#{params[:search]}%"]
-      apps = Platform::Application.paginate(:conditions => conditions, :page => page, :per_page => Platform::Config.searched_apps_per_page, :order => "name asc")
+      apps = Platform::Application.where(conditions).order("name asc").paginate(:page => page, :per_page => Platform::Config.searched_apps_per_page)
       render(:partial => 'search_apps_module', :locals => {:apps => apps})
     end
   end
