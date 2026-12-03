@@ -42,7 +42,8 @@
       <tr>
         <td><%=tr("Refresh tokens now expire")%></td>
         <td>
-          <%=tr("A refresh token is valid for 90 days and is rotated every time you use it -- each exchange returns a new refresh token and invalidates the one you sent. Store the new one. Presenting an already-exchanged refresh token is treated as a sign that it leaked, and revokes every token your application holds for that user.")%>
+          <%=tr("A refresh token is valid for 90 days and is rotated every time you use it -- each exchange returns a new refresh token and invalidates the one you sent. Store the new one. Presenting an already-exchanged refresh token long after the fact is treated as a sign that it leaked, and revokes every token your application holds for that user.")%>
+          <%=tr("There is a short grace period ({seconds} seconds) in which presenting it again is served as a retry instead, with a fresh pair of tokens, in order to support a client that lost our reply to a dropped connection or a killed process. Do not rely on the grace period; store what you are given and present it once.", "", seconds: Platform::Config.oauth_refresh_token_grace_period)%>
         </td>
       </tr>
       <tr>
@@ -140,6 +141,18 @@
 					<%=tr("Unlike public api calls without a token, this flow has a higher rate limit.")%>
         </td>
       </tr>
+      <tr>
+        <td>
+          <%=link_to(tr("Device Flow"), action: :oauth_device)%>
+        </td>
+        <td>
+          <a href="https://datatracker.ietf.org/doc/html/rfc8628"><%=tr("Device Authorization Grant")%></a>
+        </td>
+        <td>
+          <%=tr("Use this flow if your application cannot receive a redirect at all -- a command line tool, a set-top box, a smart TV or a daemon.")%>
+          <%=tr("Your application shows the user a short code, the user types it into a page on any available browser, and your application polls until they approve.")%>
+        </td>
+      </tr>
   	</table>
   </p>
 
@@ -220,8 +233,9 @@
               </td>
               <td>
               	   <%=tr("Provides a mechanism to select an appropriate template to display the authorization flow.")%>
-                   <%=tr("Available options: {opts}.", "", opts: "web, mobile, desktop, iframe") %>
+                   <%=tr("Available options: {opts}.", "", opts: "web, mobile, desktop, iframe, fluid, popup, hidden") %>
 									 <%=tr("Default: ")%> web
+                   <%=tr("Any other value is treated as web rather than rejected, so a typo degrades to the standard screen instead of failing the request.")%>
               </td>
               <td>
                   false
@@ -338,8 +352,9 @@
                   grant_type
               </td>
               <td>
-                  <%=tr("Available options: {opts}.", "", opts: "authorization_code, password, refresh_token") %>
+                  <%=tr("Available options: {opts}.", "", opts: "authorization_code, password, refresh_token, client_credentials") %>
                   <%=tr("For the server side flow the response type is defaulted to \"authorization_code\".") %>
+                  <%=tr("The device flow uses {urn}, which is a URN rather than a bare word -- see the [link: Device Flow] page.", "", urn: "urn:ietf:params:oauth:grant-type:device_code", link: [url_for(action: :oauth_device, version: @version)]) %>
               </td>
               <td>
                   true

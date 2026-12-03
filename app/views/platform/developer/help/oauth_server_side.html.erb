@@ -416,7 +416,7 @@
     </p>
     <h3><%=tr("Examples") %></h3>
     <div class="code_snippet">
-        {"error_description":"invalid client application id","error":"unauthorized_client"}
+        {"error_description":"invalid client application id","error":"unauthorized_application"}
         <br>
         <br>
         {"error_description":"redirection url must match the url used for the code request","error":"invalid_request"}
@@ -616,6 +616,10 @@
       </li>
       <li>
         <%=tr("[bold: Store the refresh_token from every response.] Each exchange returns a new refresh token and retires the one you sent. Newly issued refresh tokens expire after 90 days, and presenting one you have already exchanged revokes every token your application holds for that user -- so never retry with an older token. If a refresh fails, start a new authorization.")%>
+        <%=tr("One exception, for the case where you cannot know whether the exchange happened: if you present the same refresh token again within {seconds} seconds, we serve it as a retry and answer with a fresh pair of tokens rather than revoking the family. That covers a reply lost to a dropped connection or a process killed mid-request. It is a safety net for an unknown outcome, not a license to reuse a token whose reply you did receive.", "", seconds: Platform::Config.oauth_refresh_token_grace_period)%>
+      </li>
+      <li>
+        <%=tr("[bold: Expect a different access token each time.] Every exchange -- a code redemption as well as a refresh -- mints a new access token rather than handing back one you already hold, so do not treat the value as a stable identifier for the user or the session. Your previous access token keeps working until it expires on its own.")%>
       </li>
       <li>
         <%=tr("[bold: Send the access token in an Authorization header] rather than as an access_token query parameter -- {header} -- because a token in a URL is recorded in server logs, in Referer headers and in browser history. The parameter still works but is deprecated.", "", header: "Authorization: Bearer YOUR_TOKEN")%>
