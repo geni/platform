@@ -139,6 +139,7 @@ Platform::Engine.routes.draw do
       get :oauth_app_login
       get :oauth_desktop
       get :oauth_mobile
+      get :oauth_device
       get :oauth_extensions
       get :sdk_js
       get :sdk_ios

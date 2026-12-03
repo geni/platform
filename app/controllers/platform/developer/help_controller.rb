@@ -59,6 +59,10 @@ module Platform
 
       end
 
+      def oauth_device
+
+      end
+
       def oauth_app_login
 
       end

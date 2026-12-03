@@ -12,7 +12,8 @@ class Platform::Developer::HelpControllerTest < Platform::ControllerTestCase
   # the controller -- they are templates with no action.  They render all the same, and
   # _navigation links to two of them, so a 404 here would be a broken sidebar everywhere.
   %w[index reference branding oauth_intro oauth_server_side oauth_client_side
-     oauth_trusted_client oauth_app_login oauth_desktop oauth_mobile oauth_extensions
+     oauth_trusted_client oauth_app_login oauth_desktop oauth_mobile oauth_device
+     oauth_extensions
      sdk_js sdk_ios rate_limits scopes terms widget_doc widget_tree].each do |action|
     test action do
       get action.to_sym
