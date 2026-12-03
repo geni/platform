@@ -19,7 +19,7 @@
            'Device grant phishing warning') %>
   </p>
 
-  <% form_tag({:controller => '/platform/oauth', :action => :device}) do %>
+  <%= form_tag({:controller => '/platform/oauth', :action => :device}) do %>
     <%= hidden_field_tag 'user_code', @device_code.user_code_for_display %>
     <%= submit_tag(tr('Allow', 'Device grant allow button'), :name => 'authorize', :value => '1',
                    :class => 'button super blue large') %>

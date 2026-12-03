@@ -15,7 +15,7 @@
 
   <p><%= tr('Enter the code shown by the application you are connecting.', 'Device grant instructions') %></p>
 
-  <% form_tag({:controller => '/platform/oauth', :action => :device}) do %>
+  <%= form_tag({:controller => '/platform/oauth', :action => :device}) do %>
     <%= text_field_tag 'user_code', nil,
                        :autocomplete  => 'off',
                        :autocapitalize => 'characters',
