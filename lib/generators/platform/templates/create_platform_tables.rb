@@ -66,6 +66,7 @@ class CreatePlatformTables < ActiveRecord::Migration[4.2]
       t.string  :version
       t.string  :api_version
       t.integer :parent_id
+      t.text    :consent_label
       t.timestamps
     end
     add_index :platform_applications, :developer_id
@@ -149,6 +150,7 @@ class CreatePlatformTables < ActiveRecord::Migration[4.2]
       t.timestamp :valid_to
       t.timestamp :authorized_at, :invalidated_at
       t.timestamp :exchanged_at                     # refresh token replay detection
+      t.integer   :replaced_by_id, limit: 8         # which token an exchange replaced this one with
       t.timestamps
     end
     add_index :platform_oauth_tokens, :token, unique: true
