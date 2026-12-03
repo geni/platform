@@ -40,6 +40,9 @@ end
 # app down rather than just that endpoint.  The other branches happen to autoload lib and so never
 # noticed.  It needs nothing but base64 and openssl, so requiring it here is safe at this point.
 require 'platform/oauth_hardening'
+# Required here rather than from the gem's own config/application.rb, which is not the file a host
+# application boots: nothing loaded it, so the Arel patch it was supposed to install never ran.
+require 'core_ext/arel_visitor_compat'
 require 'platform/config'
 require 'platform/exception'
 require 'platform/helper'
