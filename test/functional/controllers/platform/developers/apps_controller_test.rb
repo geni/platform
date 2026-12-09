@@ -208,8 +208,8 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
     app = Platform::Application.first(:order => 'id desc')
     assert app.public_client?, 'the declaration should have been recorded'
 
-    # The trade: no client_secret required, PKCE required unconditionally in exchange.
-    assert app.pkce_required?, 'declaring public must also require PKCE'
+    # The trade: no client_secret required, every staged check enforced in exchange.
+    assert app.oauth_strict?, 'declaring public must hold the application to every check'
   end
 
   test 'an application is confidential unless it declares otherwise' do
@@ -222,15 +222,12 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
 
     app = Platform::Application.first(:order => 'id desc')
     assert !app.public_client?
-    assert !app.pkce_required?
   end
 
-  test 'clearing the client type drops both flags' do
+  test 'clearing the client type drops the declaration' do
     login_as developer
     app = developer.applications.create!(:name => 'TestApp', :url => 'http://localhost', :callback_url => 'http://localhost', :contact_email => 'dev@geni.com')
-    app.public_client
-    app.pkce_required
-    app.save!
+    app.public_client!
 
     put :update, :id => app.id,
         :application => {:name => 'TestApp'},
@@ -238,7 +235,6 @@ class Platform::Developer::AppsControllerTest < ActionController::TestCase
 
     app.reload
     assert !app.public_client?, 'unchecking should clear the declaration'
-    assert !app.pkce_required?, 'and should clear the PKCE requirement with it'
   end
 
   # Declaring a client type must not become a back door to the admin-only flags.
