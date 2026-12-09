@@ -313,6 +313,9 @@ class Platform::Config
   # can read the logs for legitimate clients that would break and chase them down before turning
   # the check on.  Same shape as the host app's warn_from_forgery.
   #
+  # The switches only govern applications that predate the checks.  Public clients, and
+  # applications registered after 2026-12-08, are held to all of them; see OAUTH_STRICT_SINCE.
+  #
   # The checks, and what turning each one on starts rejecting:
   #
   #   client_secret   - an authorization_code or refresh_token exchange that does not
@@ -327,9 +330,11 @@ class Platform::Config
   #                     client_secret, so unlike the two above there are probably clients in the
   #                     field that have never sent one.  Flipping this will break them; find them
   #                     in the OAUTH_WOULD_REJECT logs and give them notice first.
-  #   pkce            - an authorization_code exchange by an app flagged public_client that does
-  #                     not present a code_verifier matching the code_challenge it authorized
-  #                     with.  Only meaningful once public clients are actually sending PKCE.
+  #   pkce            - an authorization_code exchange whose code was issued with a
+  #                     code_challenge but that presents no code_verifier.  Public clients are
+  #                     held to PKCE whatever this says (see OAUTH_STRICT_SINCE below), so for
+  #                     the applications it still governs this is the only PKCE case that can
+  #                     arise.  A verifier that does not match is always rejected.
   #                     OAuth 2.1 / RFC 9700 section 2.1.1.
   #   redirect_uri    - an authorize request whose redirect_uri does not match a registered
   #                     callback on scheme, host, port and path.  RFC 6749 section 3.1.2.
@@ -349,6 +354,13 @@ class Platform::Config
   #########################################################
   OAUTH_CHECKS = [:client_secret, :client_secret_password, :pkce, :redirect_uri,
                   :revocation_auth, :scope, :xd_origin].freeze
+
+  # The switches above protect applications that already work.  An application registered from
+  # this moment on was built against the hardened server, so it has nothing to protect and is
+  # held to every check regardless of the switches, as is any public client.  See
+  # Platform::Application#oauth_strict?.  The checks went live on 2026-12-08; "after" that day
+  # starts at midnight UTC, which is config.time_zone.
+  OAUTH_STRICT_SINCE = Time.utc(2026, 12, 9).freeze
 
   def self.oauth
     config[:oauth] || HashWithIndifferentAccess.new

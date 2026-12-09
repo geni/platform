@@ -85,7 +85,14 @@ private
       params[:developer]      ||= developer(user)
       params[:name]           ||= 'TestApp'
       params[:url]            ||= 'http://localhost'
-      Platform::Application.create!(params)
+      # Registered before the hardening checks went live, so the staged checks govern it.  Left
+      # to default to now, every test app would fall on the strict side of the cutoff and the
+      # suite would change meaning from 2026-12-09 on.  See Platform::Application#oauth_strict?.
+      #
+      # Assigned in the block rather than through params: created_at is not in the attr_accessible
+      # allowlist, so mass assignment would drop it without a word.
+      created_at = params.delete(:created_at) || Platform::Config::OAUTH_STRICT_SINCE - 1.year
+      Platform::Application.create!(params) { |a| a.created_at = created_at }
     end
   end
 
