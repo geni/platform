@@ -264,8 +264,8 @@ module Platform
         app = Platform::Application.order('id desc').first
         assert app.public_client?, 'the declaration should have been recorded'
 
-        # The trade: no client_secret required, PKCE required unconditionally in exchange.
-        assert app.pkce_required?, 'declaring public must also require PKCE'
+        # The trade: no client_secret required, every staged check enforced in exchange.
+        assert app.oauth_strict?, 'declaring public must hold the application to every check'
       end
 
       test 'an application is confidential unless it declares otherwise' do
@@ -279,15 +279,12 @@ module Platform
 
         app = Platform::Application.order('id desc').first
         assert_not app.public_client?
-        assert_not app.pkce_required?
       end
 
-      test 'clearing the client type drops both flags' do
+      test 'clearing the client type drops the declaration' do
         login_as developer
         app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
-        app.public_client
-        app.pkce_required
-        app.save!
+        app.public_client!
 
         put :update, params: {
           id: app.id,
@@ -297,7 +294,6 @@ module Platform
 
         app.reload
         assert_not app.public_client?, 'unchecking should clear the declaration'
-        assert_not app.pkce_required?, 'and should clear the PKCE requirement with it'
       end
 
       # Declaring a client type must not become a back door to the admin-only flags.
@@ -319,10 +315,11 @@ module Platform
         assert app.trusted?, 'an admin-granted flag must survive a client type change'
       end
 
-      # An admin flagged these public before the form had the field, and they may be
-      # mid-integration and not sending a challenge yet.  Editing an unrelated field must not
-      # quietly start requiring PKCE of them.
-      test 'an application an admin flagged public is not newly held to PKCE' do
+      # Re-saving the form with the box still checked must keep the declaration, and with it every
+      # check the declaration brings.  (This used to assert the opposite for PKCE: that an
+      # admin-flagged public client was grandfathered.  :public_client is newer than the checks, so
+      # there is nothing to grandfather.)
+      test 'an application an admin flagged public stays public across a re-save' do
         login_as developer
         app = developer.applications.create!(name: 'TestApp', url: 'http://localhost', callback_url: 'http://localhost', contact_email: 'dev@example.com')
         app.public_client
@@ -337,8 +334,8 @@ module Platform
 
         app.reload
         assert_equal 'Updated', app.name
-        assert app.public_client?,     'the flag the admin set should still be there'
-        assert_not app.pkce_required?, 'and re-saving the form should not have added the requirement'
+        assert app.public_client?, 'the flag the admin set should still be there'
+        assert app.oauth_strict?,  'and it is held to every check'
       end
 
       test 'the registration form offers the client type' do

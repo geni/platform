@@ -648,15 +648,17 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
   end
 
   # A public client cannot keep a secret -- its "secret" ships inside something the user can read
-  # -- so it is exempt, and brings PKCE instead.
+  # -- so it is exempt, and brings PKCE instead, which is why this exchange carries a verifier.
   test 'a public client is exempt from the client_secret' do
     enforce :client_secret
     app.set_permission(:public_client, true)
     app.save!
-    code = app.create_request_token(user, app.callback_url)
+    code = app.create_request_token(user, app.callback_url, 'basic',
+                                    Platform::Config.oauth_request_token_lifetime, pkce_challenge)
 
     post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
-                                  code: code.code, redirect_uri: app.callback_url}
+                                  code: code.code, redirect_uri: app.callback_url,
+                                  code_verifier: PKCE_VERIFIER}
     assert_response :success
   end
 
@@ -742,40 +744,97 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
   end
 
   ##########################################################################
-  #### PKCE for an application that declared itself a public client
+  #### Applications held to every check, whatever Registry.oauth.enforce says
   ####
-  #### Declaring public buys an exemption from client_secret, and PKCE is what pays for it.  The
-  #### "public client sent no code_challenge" case normally goes through #oauth_violation!, which
-  #### only logs while the pkce switch is off -- so without :pkce_required a self-declared public
-  #### client would present neither credential.
+  #### The switches stage each check for applications that already work.  A public client, and
+  #### an application registered after the checks went live, have no pre-hardening integration
+  #### to protect, so #oauth_violation! rejects for them instead of logging.  See
+  #### Platform::Application#oauth_strict?.
   ##########################################################################
 
-  test 'a self-declared public client cannot exchange a code issued without a challenge' do
+  test 'a public client cannot exchange a code issued without a challenge' do
     assert_not Platform::Config.oauth_enforce?(:pkce),
                'this test is only meaningful while the pkce switch is off'
 
-    app.public_client
-    app.pkce_required
-    app.save!
+    app.public_client!
     code = app.create_request_token(user, app.callback_url)
 
     post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
                                   code: code.code, redirect_uri: app.callback_url}
     assert_response :bad_request
+    assert_equal 'invalid_request', JSON.parse(@response.body)['error']
     assert_match 'code_challenge is required', @response.body
   end
 
-  # The staging switch still governs an application an admin flagged public before client type was
-  # self-declared: it may be mid-integration, and breaking it is what the switch prevents.
-  test 'an admin-flagged public client without pkce_required is still only logged' do
-    app.public_client
-    app.save!
-    code = app.create_request_token(user, app.callback_url)
+  # The interception case: the legitimate client sent a challenge, and whoever intercepted the
+  # code redeems it without the verifier.
+  test 'a public client cannot exchange a code bound to a challenge without its verifier' do
+    assert_not Platform::Config.oauth_enforce?(:pkce),
+               'this test is only meaningful while the pkce switch is off'
+
+    app.public_client!
+    code = app.create_request_token(user, app.callback_url, 'basic',
+                                    Platform::Config.oauth_request_token_lifetime, pkce_challenge)
 
     post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
                                   code: code.code, redirect_uri: app.callback_url}
+    assert_response :bad_request
+    assert_equal 'invalid_grant', JSON.parse(@response.body)['error']
+    assert_match 'code_verifier', @response.body
+  end
+
+  test 'a public client that presents its verifier is issued a token' do
+    app.public_client!
+    code = app.create_request_token(user, app.callback_url, 'basic',
+                                    Platform::Config.oauth_request_token_lifetime, pkce_challenge)
+
+    post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
+                                  code: code.code, redirect_uri: app.callback_url,
+                                  code_verifier: PKCE_VERIFIER}
     assert_response :success
     assert JSON.parse(@response.body)['access_token'].present?
+  end
+
+  # The staging is still what governs an application that predates the checks.
+  test 'a pre-existing confidential app missing its verifier is only logged' do
+    assert_not app.oauth_strict?, 'the test helper app must predate OAUTH_STRICT_SINCE'
+
+    code = app.create_request_token(user, app.callback_url, 'basic',
+                                    Platform::Config.oauth_request_token_lifetime, pkce_challenge)
+
+    post :request_token, params: {grant_type: 'authorization_code', client_id: app.key,
+                                  client_secret: app.secret,
+                                  code: code.code, redirect_uri: app.callback_url}
+    assert_response :success
+    assert JSON.parse(@response.body)['access_token'].present?
+  end
+
+  test 'an application registered after the cutoff is held to every check' do
+    assert_not Platform::Config.oauth_enforce?(:client_secret),
+               'this test is only meaningful while the client_secret switch is off'
+
+    fresh = create_app(name: 'FreshApp', created_at: Platform::Config::OAUTH_STRICT_SINCE + 1.day)
+    assert fresh.oauth_strict?
+
+    code = fresh.create_request_token(user, fresh.callback_url)
+
+    post :request_token, params: {grant_type: 'authorization_code', client_id: fresh.key,
+                                  code: code.code, redirect_uri: fresh.callback_url}
+    assert_response :unauthorized
+    assert_equal 'invalid_client', JSON.parse(@response.body)['error']
+  end
+
+  test 'oauth_strict? draws the line at OAUTH_STRICT_SINCE' do
+    cutoff = Platform::Config::OAUTH_STRICT_SINCE
+    registered_at = lambda { |time| Platform::Application.new.tap { |a| a.created_at = time } }
+
+    assert_not registered_at.call(cutoff - 1).oauth_strict?
+    assert     registered_at.call(cutoff).oauth_strict?
+    assert_not Platform::Application.new.oauth_strict?, 'an unsaved application has no history to judge'
+
+    legacy = registered_at.call(cutoff - 1)
+    legacy.public_client
+    assert legacy.oauth_strict?, 'a public client is strict whenever it was registered'
   end
 
   ##########################################################################
@@ -1440,6 +1499,13 @@ class Platform::OauthControllerTest < Platform::ControllerTestCase
   end
 
 private
+
+  PKCE_VERIFIER = 'v' * 64
+
+  def pkce_challenge
+    {code_challenge:        Base64.urlsafe_encode64(OpenSSL::Digest::SHA256.digest(PKCE_VERIFIER)).delete('='),
+     code_challenge_method: 'S256'}
+  end
 
   def callback_url
     'http://callback.url'

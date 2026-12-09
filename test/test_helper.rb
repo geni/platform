@@ -46,7 +46,14 @@ module Platform
 
       params[:developer] = developer unless params.key?(:developer)
 
-      Platform::Application.create!(params)
+      # Registered before the hardening checks went live, so the staged checks govern it.  Left
+      # to default to now, every test app would fall on the strict side of the cutoff and the
+      # suite would change meaning from 2026-12-09 on.  See Platform::Application#oauth_strict?.
+      # Assigned in the block, not through params, so it reads the same on every branch: the
+      # 3.2 one keeps created_at out of mass assignment.
+      created_at = params.key?(:created_at) ? params.delete(:created_at) : Platform::Config::OAUTH_STRICT_SINCE - 1.year
+
+      Platform::Application.create!(params) { |a| a.created_at = created_at }
     end
 
     def user
