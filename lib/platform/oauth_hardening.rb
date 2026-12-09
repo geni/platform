@@ -83,10 +83,25 @@ module Platform
     # been getting away with for years, and the logs are the only way to find out which clients
     # those are before breaking them.
     #
+    # Public clients, and applications registered after the checks went live, are rejected
+    # whatever the switch says, because they have no pre-hardening integration for the staging
+    # to protect.  See Platform::Application#oauth_strict?.
+    #
     # Log lines are deliberately uniform and greppable:
     #   OAUTH_WOULD_REJECT check=client_secret app=42 path=/oauth/token reason=...
+    #   OAUTH_STRICT_REJECT check=pkce app=42 path=/oauth/token reason=...
     def oauth_violation!(check, reason)
       return true if Platform::Config.oauth_enforce?(check)
+
+      if client_application.try(:oauth_strict?)
+        # Logged because nothing else is.  The switch is off, so the operator expects only
+        # OAUTH_WOULD_REJECT lines, and this is the trail for a rejection they did not turn on.
+        Platform::Logger.error(
+          "OAUTH_STRICT_REJECT check=#{check} app=#{client_application.id} " \
+          "path=#{request.path} reason=#{reason}"
+        )
+        return true
+      end
 
       Platform::Logger.error(
         "OAUTH_WOULD_REJECT check=#{check} app=#{client_application.try(:id) || '-'} " \
@@ -333,23 +348,9 @@ module Platform
 
       if challenge.to_s.empty?
         # The code was issued without a challenge, so there is nothing to verify against.  A
-        # public client should have sent one; that is what the pkce check is for.
+        # public client should have sent one; that is what the pkce check is for.  A public
+        # client is held to it whatever the switch says (#oauth_violation!).
         return nil unless client_application.try(:public_client?)
-
-        # An application that declared its own client type is held to the trade it made: public
-        # means no client_secret, and PKCE is what stands in for it.  Not routed through
-        # #oauth_violation! -- the staging there protects clients that already work, and an
-        # application that self-declared has no PKCE-less history to protect.  See
-        # Platform::Application#pkce_required.
-        if client_application.pkce_required?
-          Platform::Logger.error(
-            "OAUTH_PKCE_MISSING app=#{client_application.id} - self-declared public client " \
-            "exchanged a code issued without a code_challenge"
-          )
-
-          return { :error => :invalid_request,
-                   :error_description => "code_challenge is required for this application" }
-        end
 
         return nil unless oauth_violation!(:pkce, 'public client exchanged a code issued without a code_challenge')
 
