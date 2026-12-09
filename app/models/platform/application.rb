@@ -248,7 +248,7 @@ class Platform::Application < ActiveRecord::Base
   # A client that cannot keep a secret: a desktop, mobile or in-browser app whose "secret" ships
   # inside something the user can read.  Such a client is exempt from client_secret
   # authentication on the token endpoint, and is required to use PKCE instead.  RFC 6749
-  # section 2.1.
+  # section 2.1.  Being public also means being held to every staged check; see #oauth_strict?.
   def public_client(value=true)
     set_permission(:public_client, value)
   end
@@ -262,32 +262,30 @@ class Platform::Application < ActiveRecord::Base
     has_permission?(:public_client)
   end
 
-  # Require PKCE of this application unconditionally, outside the :pkce enforcement switch.
+  # Is this application held to every OAuth hardening check, whatever Registry.oauth.enforce
+  # says?
   #
-  # Set together with :public_client when a developer declares the client type themselves on the
-  # registration form.  Declaring yourself public removes the client_secret requirement, and PKCE
-  # is what is supposed to replace it -- but #verify_pkce! routes the "public client sent no
-  # code_challenge" case through #oauth_violation!, which only logs while Registry.oauth.enforce.pkce
-  # is off.  So a self-declared public client would otherwise have neither credential: an
-  # intercepted authorization code would be redeemable by whoever intercepted it, and the cost
-  # would fall on that application's users rather than on the developer who ticked the box.
+  # The enforcement switches stage each check so that clients which already work can be found in
+  # the OAUTH_WOULD_REJECT logs and warned before they break.  That protects a history, and two
+  # kinds of application have none:
   #
-  # A separate flag rather than making PKCE unconditional for every public client, because the
-  # staging switch exists to avoid breaking clients that already work.  An application an admin
-  # flagged public before this existed may be mid-integration and not sending a challenge yet; one
-  # that declares itself public on the form today has no working PKCE-less history to protect, so
-  # enforcing immediately there breaks nobody.
-  def pkce_required(value=true)
-    set_permission(:pkce_required, value)
-  end
+  #   * A public client.  :public_client is new, so nothing flagged with it predates the checks,
+  #     and the flag buys an exemption from client_secret on the understanding that PKCE replaces
+  #     it.  While Registry.oauth.enforce.pkce was off, a public client that skipped PKCE, or that
+  #     sent a code_challenge and then redeemed the code without a code_verifier, had neither
+  #     credential.  Anyone who intercepted the authorization code could redeem it.
+  #   * An application registered after 2026-12-08, the day the checks went live (see
+  #     Platform::Config::OAUTH_STRICT_SINCE).  It was built against the hardened server, so it
+  #     has no working PKCE-less, secret-less or loose-redirect integration to break.
+  #
+  # Platform::OauthHardening#oauth_violation! reads this, so every staged check (client_secret,
+  # client_secret_password, pkce, redirect_uri, revocation_auth, scope, xd_origin) rejects for these applications instead
+  # of logging.
+  def oauth_strict?
+    return true if public_client?
+    return false if created_at.nil?
 
-  def pkce_required!(value=true)
-    pkce_required(value)
-    save!
-  end
-
-  def pkce_required?
-    has_permission?(:pkce_required)
+    created_at >= Platform::Config::OAUTH_STRICT_SINCE
   end
 
   # Ticket 19135
@@ -694,7 +692,7 @@ class Platform::Application < ActiveRecord::Base
   # flags.  Naming them here is the fix; that union is gone.
   def self.permissions
     [:no_rate_limit, :grant_type_password, :unlimited_models, :add_without_premium, :trusted,
-     :tos_required, :public_client, :pkce_required, :allow_iframe, :sendgrid_callback,
+     :tos_required, :public_client, :allow_iframe, :sendgrid_callback,
      :skip_exception_logging]
   end
 

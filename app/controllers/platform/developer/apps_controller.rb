@@ -260,30 +260,21 @@ private
   # where the application runs, which the developer knows and we do not.  Google, GitHub, Okta and
   # Auth0 all have the developer choose it at registration.
   #
-  # Declaring it buys an exemption from client_secret and costs an unconditional PKCE requirement
-  # -- both flags move together, which is what stops the declaration from being a free downgrade.
-  # Clearing it drops both.  Nothing else in Platform::Application.permissions is reachable from
-  # here: :trusted, :no_rate_limit and :grant_type_password stay admin-only.
+  # Declaring it buys an exemption from client_secret and costs every staged OAuth check,
+  # enforced whatever Registry.oauth.enforce says, PKCE included.  That is what stops the
+  # declaration from being a free downgrade; see Platform::Application#oauth_strict?.  Nothing
+  # else in Platform::Application.permissions is reachable from here: :trusted, :no_rate_limit
+  # and :grant_type_password stay admin-only.
   def apply_client_type!(app)
     return unless app and app.errors.empty?
 
     declared = params[:public_client].to_s == '1'
-
-    # Nothing to do when the declaration already matches, which is also what grandfathers an
-    # application an admin flagged public before this field existed: the form renders its box
-    # already checked, so re-saving does not quietly add :pkce_required and start rejecting the
-    # exchanges it is making today.  Unchecking and re-checking does opt in, which is the
-    # developer's own action rather than a side effect of editing an unrelated field.
     return if declared == app.public_client?
 
     app.public_client(declared)
-    app.pkce_required(declared)
     app.save!
 
-    Platform::Logger.info(
-      "APP_CLIENT_TYPE app=#{app.id} public_client=#{declared ? 'yes' : 'no'} " \
-      "pkce_required=#{declared ? 'yes' : 'no'}"
-    )
+    Platform::Logger.info("APP_CLIENT_TYPE app=#{app.id} public_client=#{declared ? 'yes' : 'no'}")
   end
 
   def prepare_form
