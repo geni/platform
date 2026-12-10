@@ -33,7 +33,26 @@ class TemplateSyntaxTest < ActiveSupport::TestCase
       erb_handler.erb_implementation.new(source, :trim => (erb_handler.erb_trim_mode.to_s == '-')).src
     else
       require 'erb'
-      ::ERB.new(source, nil, erb_handler.erb_trim_mode, '@output_buffer').src
+
+      # Keywords where the stdlib ERB has them, which is erb 2.2 (Ruby 2.6) and later.  The
+      # positional spelling still works there, but each of safe_level, trim_mode and eoutvar earns
+      # a deprecation warning, and this method runs once per template -- hundreds of lines of
+      # warning, all of them attributed to activesupport's rails_lts/erb_patch, which is merely
+      # the frame that forwards them.  On the 2.3 branch that buried three real errors in this
+      # suite's output.
+      #
+      # Dead code on this branch, and kept only so the branches do not diverge here: Rails 3.1's
+      # ERB handler carries `class_attribute :erb_implementation`, so the Erubis arm above is the
+      # one that runs and the stdlib ERB is never constructed at all.
+      #
+      # Detected the same way erb_patch itself detects it, rather than by RUBY_VERSION: the patch
+      # prepends an initialize that keeps ERB's keywords, so asking the method what it accepts
+      # stays correct whether or not the patch is loaded.
+      if ::ERB.instance_method(:initialize).parameters.any? { |type, _| type == :key }
+        ::ERB.new(source, :trim_mode => erb_handler.erb_trim_mode, :eoutvar => '@output_buffer').src
+      else
+        ::ERB.new(source, nil, erb_handler.erb_trim_mode, '@output_buffer').src
+      end
     end
   end
 

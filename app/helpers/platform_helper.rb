@@ -137,6 +137,34 @@ module PlatformHelper
     "&scope=#{keywords}"
   end
 
+  # The host's Content-Security-Policy nonce, for the nonce= attribute of a literal inline
+  # <script> this engine writes.  nil when the host has no policy, which is the right answer
+  # rather than a fallback: a page whose policy names no nonce allows inline script outright.
+  #
+  # Needed at all because a policy that *does* name one makes 'unsafe-inline' inert -- browsers
+  # ignore 'unsafe-inline' whenever a nonce or a hash is present -- so an inline script with no
+  # nonce is blocked however permissive the rest of script-src looks, and silently: the script
+  # does not run and the only notice is a console message naming a line in the rendered page.
+  #
+  # Asked for by name rather than through javascript_tag(:nonce => true), because
+  # test/functional/views/template_syntax_test lists javascript_tag as buffer-unsafe on this
+  # branch -- Rails 2.3's returns its tag instead of writing it, so the only safe spellings are a
+  # literal element or an output tag, and a literal element reaches no helper at all.
+  #
+  # Both names are tried because a host may expose either: Rails 5.2.3 and later call the view
+  # helper content_security_policy_nonce, and Geni's own name for it is csp_nonce (defined in
+  # ControllerHelperMethods, which ApplicationHelper includes).  respond_to? passes true for
+  # include_all because that module declares it below `private`, and a private helper is still
+  # callable -- just not detectable without it.  Without the guard this raises NameError in any
+  # host that has neither, test/dummy included.
+  def platform_csp_nonce
+    [:csp_nonce, :content_security_policy_nonce].each do |name|
+      return send(name) if respond_to?(name, true)
+    end
+
+    nil
+  end
+
   def platform_scripts_tag(opts = {})
     render(:partial => '/platform/common/scripts', :locals => {:opts => opts})
   end
