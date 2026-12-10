@@ -1,9 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 
+<%# No viewport meta here, deliberately, and this head is the only one in the oauth templates
+    that must not carry one.  display == 'web' is the one display OauthController#render_action
+    renders *with* the host's oauth_layout, so this whole document arrives nested inside that
+    layout's -- and the layout has already emitted a viewport of its own.  Two of them means the
+    later one wins, so this one used to decide the consent screen's zoom behaviour by accident,
+    and it said user-scalable=0.
+
+    It also spelled its own value wrong: the separator between viewport key-value pairs is a
+    comma, and this used semicolons, which every browser rejects with a console error naming the
+    whole content attribute.  Fixing the separators would have kept the duplicate and kept zoom
+    switched off, so the tag goes instead of being corrected.
+
+    The rest of the nested document stays.  The rails-8.0.x branch drops it -- that is the real
+    fix, and what this file should become -- but it cannot be backported as-is: `minimal`, the
+    oauth_layout both apps configure, renders no site header, so on 2.3 removing the page_hd
+    below would leave the consent screen with no Geni logo on it. %>
 <head>
   <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-  <meta content="width=device-width; initial-scale=1.0; maximum-scale=1.0; minimum-scale=1.0; user-scalable=0;" name="viewport">
 
   <%= stylesheet_link_tag '/platform/stylesheets/components.css' %>
   <%= stylesheet_link_tag '/platform/stylesheets/layout.css' %>
