@@ -91,7 +91,12 @@
 
   <%= render :partial => "authorize_form" %>
 
-  <script type="text/javascript">
+  <%# Nonced for the reason spelled out in _authorize_form: a policy that names a nonce makes
+      'unsafe-inline' inert, so an inline script without one is blocked outright and silently.
+      This block is where Allow and Don't Allow come from -- link_to_function above names
+      allowClicked and denyClicked -- so without it both of them do nothing on a page that still
+      renders and still answers 200. -%>
+  <script type="text/javascript" nonce="<%= platform_csp_nonce -%>">
     function doAccept() {
       var tosEl = document.getElementById('tos-accepted');
 
