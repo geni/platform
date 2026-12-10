@@ -24,7 +24,23 @@
       file, so the wire format cannot change without breaking integrations we cannot update.
       The receiving half of the origin check lives in that same function.
     -%>
-    <script type="text/javascript">
+    <%# The nonce is the whole page here.  A Content-Security-Policy that names a nonce makes
+        'unsafe-inline' inert -- browsers ignore 'unsafe-inline' whenever a nonce or a hash is
+        present -- so an inline script without one is blocked outright, however permissive the
+        rest of script-src looks.  This page *is* its script: there is nothing else on it but the
+        postMessage that hands the response back to the window that opened the popup or framed the
+        hidden iframe.  Blocked, the popup renders, answers 200, logs nothing, and the opener's
+        callback never fires; the JSDK waits until the person closes the window.  The only notice
+        is a console message in a popup nobody is looking at the console of.
+
+        Written by hand rather than through javascript_tag because the element is literal, and it
+        has to stay literal: template_syntax_test lists javascript_tag among the buffer-unsafe
+        helpers on this branch, because this version's returns its tag instead of writing it.  See the same
+        note in _authorize_form, which is the other half of this flow.
+
+        platform_csp_nonce, not csp_nonce: the latter is the host's name for it and nothing in
+        this engine defines it. -%>
+    <script type="text/javascript" nonce="<%= platform_csp_nonce -%>">
       var PLATFORM_XD_PAYLOAD       = <%= @xd_payload_query.to_json %>;
       var PLATFORM_XD_TARGET_ORIGIN = <%= @xd_post_target.to_json %>;
 
